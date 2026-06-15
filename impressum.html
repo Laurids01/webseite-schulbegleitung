@@ -8,25 +8,11 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>Impressum – B&H Schulbegleitung Hannover</title>
   <style>
-    /* LOKALE FONTS EINBINDUNG */
-    @font-face {
-      font-family: 'Nunito';
-      src: url('fonts/nunito-v26-latin-regular.woff2') format('woff2');
-      font-weight: 400;
-      font-style: normal;
-    }
-    @font-face {
-      font-family: 'Nunito';
-      src: url('fonts/nunito-v26-latin-800.woff2') format('woff2');
-      font-weight: 800;
-      font-style: normal;
-    }
-    @font-face {
-      font-family: 'Nunito Sans';
-      src: url('fonts/nunito-sans-v15-latin-regular.woff2') format('woff2');
-      font-weight: 400;
-      font-style: normal;
-    }
+    /* LOKALE FONTS (DSGVO-konform, identisch zur Hauptseite) */
+    @font-face { font-family: 'Outfit'; src: url('/fonts/outfit-v15-latin-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+    @font-face { font-family: 'Outfit'; src: url('/fonts/outfit-v15-latin-800.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
+    @font-face { font-family: 'Inter'; src: url('/fonts/inter-v20-latin-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: 'Inter'; src: url('/fonts/inter-v20-latin-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
@@ -35,17 +21,17 @@
       --white: #ffffff; --border: #e2e8f0;
     }
     html { scroll-behavior: smooth; }
-    body { font-family: 'Nunito Sans', sans-serif; color: var(--text); background: var(--cream); line-height: 1.65; }
-    h1, h2, h3 { font-family: 'Nunito', sans-serif; line-height: 1.25; }
+    body { font-family: 'Inter', sans-serif; color: var(--text); background: var(--cream); line-height: 1.65; }
+    h1, h2, h3 { font-family: 'Outfit', sans-serif; line-height: 1.25; }
     a { text-decoration: none; color: var(--teal); }
     a:hover { text-decoration: underline; }
     /* Nav */
     .nav { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
     .nav-inner { max-width: 1100px; margin: auto; padding: 0 24px; height: 68px; display: flex; align-items: center; justify-content: space-between; }
-    .nav-logo { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--teal-dark); display: flex; flex-direction: column; line-height: 1.2; text-decoration: none; }
+    .nav-logo { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--teal-dark); display: flex; flex-direction: column; line-height: 1.2; text-decoration: none; }
     .nav-logo span { font-size: .75rem; font-weight: 500; color: var(--text-soft); }
     .nav-links { display: flex; gap: 32px; align-items: center; }
-    .nav-links a { font-family: 'Nunito', sans-serif; font-weight: 600; font-size: .9rem; color: var(--text-soft); transition: color .2s; text-decoration: none; }
+    .nav-links a { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: .9rem; color: var(--text-soft); transition: color .2s; text-decoration: none; }
     .nav-links a:hover { color: var(--teal); }
     .nav-cta { background: var(--teal); color: var(--white) !important; padding: 8px 20px; border-radius: 50px; }
     .nav-cta:hover { background: var(--teal-dark) !important; }
@@ -91,7 +77,7 @@
 </div>
 <div class="content">
   <div class="section">
-    <h2>Angaben gemäß § 5 TMG</h2>
+    <h2>Angaben gemäß § 5 DDG</h2>
     <address>
       <strong>Brackmann & Hogrefe GbR</strong><br/>
       Am Sandberge 1<br/>
@@ -105,7 +91,7 @@
   <div class="section">
     <h2>Kontakt</h2>
     <address>
-      E-Mail: <a href="mailto:hoheisel@bh-schulbegleitung-hannover.de">hoheisel@bh-schulbegleitung-hannover.de</a>
+      E-Mail: <a href="mailto:info@bh-schulbegleitung-hannover.de">info@bh-schulbegleitung-hannover.de</a>
     </address>
   </div>
   <div class="section">
