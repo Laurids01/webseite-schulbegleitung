@@ -10,102 +10,56 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="stylesheet" href="style.css" />
   <style>
-    /* ── Hero ──────────────────────────────────────── */
-    .hero {
-      background: var(--teal-dark);
-      color: var(--white);
-      padding: 88px 28px 80px;
-    }
-    .hero-inner { max-width: var(--max-width); margin: auto; }
-    .hero h1 {
-      font-size: clamp(2.1rem, 4.5vw, 3.1rem);
-      font-weight: 800;
-      color: var(--white);
-      max-width: 660px;
-      margin-bottom: 22px;
-      line-height: 1.12;
-    }
-    .hero h1 em { font-style: normal; color: #7dd3cc; }
-    .hero-sub {
-      font-size: 1.05rem;
-      opacity: .78;
-      max-width: 500px;
-      margin-bottom: 44px;
-      line-height: 1.72;
-    }
-    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
-    .hero-actions .btn { font-size: .92rem; }
-
-    /* ── Faktenleiste ──────────────────────────────── */
-    .fakten {
+    /* ── Karten-Grids (im Stil der übrigen Seiten) ─── */
+    .home-grid { display: grid; gap: 18px; }
+    .home-grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .fact-card {
       background: var(--white);
-      border-bottom: 1px solid var(--border);
-      padding: 0 28px;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--teal);
+      border-radius: var(--radius);
+      padding: 24px 22px;
     }
-    .fakten-inner {
-      max-width: var(--max-width);
-      margin: auto;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-    }
-    .fakt {
-      padding: 28px 24px;
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .fakt:first-child { border-left: 1px solid var(--border); }
-    .fakt strong {
-      font-family: 'Outfit', sans-serif;
-      font-weight: 800;
-      font-size: .95rem;
-      color: var(--text);
-    }
-    .fakt span { font-size: .82rem; color: var(--text-soft); }
-
-    /* ── Jobs Teaser ───────────────────────────────── */
-    .jobs-teaser {
-      background: var(--teal);
-      color: var(--white);
-      padding: 64px 28px;
-    }
-    .jobs-teaser-inner {
-      max-width: var(--max-width);
-      margin: auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 40px;
-      flex-wrap: wrap;
-    }
-    .jobs-teaser h2 {
-      color: var(--white);
-      font-size: 1.6rem;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-    .jobs-teaser p { opacity: .82; font-size: .95rem; max-width: 440px; line-height: 1.7; }
-    .jobs-highlights { display: flex; gap: 36px; margin-top: 28px; flex-wrap: wrap; }
-    .jobs-highlight strong {
+    .fact-card strong {
       display: block;
       font-family: 'Outfit', sans-serif;
-      font-size: 1.5rem;
       font-weight: 800;
-      color: #7dd3cc;
-      line-height: 1;
-      margin-bottom: 4px;
+      font-size: 1rem;
+      color: var(--teal-dark);
+      margin-bottom: 5px;
     }
-    .jobs-highlight span { font-size: .78rem; opacity: .7; }
+    .fact-card span { font-size: .86rem; color: var(--text-soft); line-height: 1.55; }
+
+    .team-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 4px 0 30px;
+    }
+    .team-stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      text-align: center;
+    }
+    .team-stat strong {
+      display: block;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.7rem;
+      color: var(--teal-dark);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .team-stat span { font-size: .8rem; color: var(--text-soft); }
 
     @media (max-width: 768px) {
-      .fakten-inner { grid-template-columns: 1fr 1fr; }
-      .fakt:nth-child(2) { border-right: none; }
-      .jobs-teaser-inner { flex-direction: column; }
+      .home-grid-4 { grid-template-columns: 1fr 1fr; }
+      .team-stats { grid-template-columns: 1fr; }
     }
     @media (max-width: 480px) {
-      .fakten-inner { grid-template-columns: 1fr; }
-      .fakt { border-right: none; border-bottom: 1px solid var(--border); }
+      .home-grid-4 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -135,65 +89,64 @@
   </div>
 </nav>
 
-<!-- Hero -->
-<section class="hero">
-  <div class="hero-inner">
-    <div class="pill" style="margin-bottom: 24px; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.2); color: white;">
-      <span class="pill-dot" style="background: #7dd3cc;"></span>
-      Wir bauen unser Team aus – Hannover & Umgebung
-    </div>
-    <h1>Schulbegleitung, die <em>ankommt</em> –<br>für jedes Kind.</h1>
-    <p class="hero-sub">Brackmann & Hogrefe GbR begleitet Kinder und Jugendliche mit Förderbedarf im Schulalltag – qualifiziert, verlässlich und eng abgestimmt mit der Familie, Stadt und Schule.</p>
-    <div class="hero-actions">
-      <a href="kontakt.html" class="btn btn-white" style="font-size:1rem;padding:15px 28px;font-weight:700;">Schulbegleitung anfragen</a>
+<!-- Seitenkopf -->
+<div class="page-header">
+  <div class="page-header-inner">
+    <h1>Schulbegleitung, die <em style="font-style:normal;color:#7dd3cc;">ankommt</em> – für jedes Kind.</h1>
+    <p>Brackmann & Hogrefe GbR begleitet Kinder und Jugendliche mit Förderbedarf im Schulalltag – und sucht Menschen, die genau das mit Herz tun möchten.</p>
+  </div>
+</div>
+
+<!-- Auf einen Blick -->
+<section class="section" style="background: var(--bg);">
+  <div class="section-inner">
+    <span class="section-label">Auf einen Blick</span>
+    <h2 class="section-title">Das zeichnet uns aus</h2>
+    <p class="section-intro">Verlässlich, qualifiziert und nah – in Hannover und der gesamten Region.</p>
+    <div class="home-grid home-grid-4">
+      <div class="fact-card">
+        <strong>SGB VIII & SGB IX</strong>
+        <span>Anerkannter Leistungserbringer</span>
+      </div>
+      <div class="fact-card">
+        <strong>Hannover & Umgebung</strong>
+        <span>Alle Schulformen & Jahrgänge</span>
+      </div>
+      <div class="fact-card">
+        <strong>Qualifiziert & unqualifiziert</strong>
+        <span>Individuell nach Förderbedarf</span>
+      </div>
+      <div class="fact-card">
+        <strong>Persönlicher Kontakt</strong>
+        <span>Freundlich und nah</span>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- Faktenleiste -->
-<div class="fakten">
-  <div class="fakten-inner">
-    <div class="fakt">
-      <strong>SGB VIII & SGB IX</strong>
-      <span>Anerkannter Leistungserbringer</span>
-    </div>
-    <div class="fakt">
-      <strong>Hannover & Umgebung</strong>
-      <span>Alle Schulformen & Jahrgänge</span>
-    </div>
-    <div class="fakt">
-      <strong>Qualifiziert & unqualifiziert</strong>
-      <span>Individuell nach Förderbedarf</span>
-    </div>
-    <div class="fakt">
-      <strong>Persönlicher Kontakt</strong>
-      <span>Freundlich und nah</span>
-    </div>
-  </div>
-</div>
-
-<!-- Jobs Teaser -->
-<section class="jobs-teaser">
-  <div class="jobs-teaser-inner">
-    <div>
-      <h2>Werden Sie Teil unseres Teams</h2>
-      <p>Wir suchen Menschen, die wirklich etwas bewirken möchten. Keine Vorerfahrung zwingend notwendig.</p>
-      <div class="jobs-highlights">
-        <div class="jobs-highlight">
-          <strong>24 €</strong>
-          <span>Stundenlohn</span>
-        </div>
-        <div class="jobs-highlight">
-          <strong>bis zu 1.000 €</strong>
-          <span>Weihnachtsgeld</span>
-        </div>
-        <div class="jobs-highlight">
-          <strong>bis zu 100 €</strong>
-          <span>Fahrtkosten/Monat</span>
-        </div>
+<!-- Jobs / Team -->
+<section class="section" style="background: var(--white);">
+  <div class="section-inner">
+    <span class="section-label">Jobs</span>
+    <h2 class="section-title">Werden Sie Teil unseres Teams</h2>
+    <p class="section-intro">Wir suchen Menschen, die wirklich etwas bewirken möchten.</p>
+    <div class="team-stats">
+      <div class="team-stat">
+        <strong>24 €</strong>
+        <span>Stundenlohn</span>
+      </div>
+      <div class="team-stat">
+        <strong>bis zu 1.000 €</strong>
+        <span>Weihnachtsgeld</span>
+      </div>
+      <div class="team-stat">
+        <strong>bis zu 100 €</strong>
+        <span>Fahrtkosten/Monat</span>
       </div>
     </div>
-    <a href="jobs.html#schnellbewerbung" class="btn btn-white" style="flex-shrink:0">Als Schulbegleiter bewerben →</a>
+    <div style="text-align: center;">
+      <a href="jobs.html#schnellbewerbung" class="btn btn-primary">Als Schulbegleiter bewerben</a>
+    </div>
   </div>
 </section>
 
