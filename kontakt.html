@@ -8,7 +8,13 @@
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <script>
+    /* Aktiviert die Einblend-Animationen; ohne site.js bleibt alles sichtbar. */
+    document.documentElement.classList.add('js');
+    setTimeout(function () { if (!window.__siteReady) document.documentElement.classList.remove('js'); }, 3000);
+  </script>
   <link rel="stylesheet" href="style.css" />
+  <script src="site.js" defer></script>
   <style>
     .kontakt-section { background: var(--bg); }
     .kontakt-grid {
@@ -17,14 +23,22 @@
       gap: 52px;
       align-items: start;
     }
-    .kontakt-info h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 14px; }
+    .kontakt-info h2 { font-size: 1.7rem; letter-spacing: -.02em; font-weight: 800; margin-bottom: 14px; }
     .kontakt-info p { font-size: .92rem; color: var(--text-soft); line-height: 1.75; margin-bottom: 32px; }
-    .kontakt-details { display: flex; flex-direction: column; gap: 20px; }
+    .kontakt-details { display: flex; flex-direction: column; gap: 14px; }
     .k-item {
       display: flex;
       gap: 14px;
       align-items: flex-start;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      transition: transform .3s var(--ease), box-shadow .3s, border-color .3s;
     }
+    .k-item:hover { transform: translateX(6px); box-shadow: var(--shadow); border-color: var(--teal-light); }
+    .k-item > div:last-child { min-width: 0; }
+    .k-item a { overflow-wrap: anywhere; }
     .k-icon {
       width: 44px;
       height: 44px;
@@ -33,7 +47,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.35rem;
+      color: var(--teal);
       flex-shrink: 0;
       margin-top: 2px;
     }
@@ -44,10 +58,11 @@
     .form-card {
       background: var(--white);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 36px 32px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 40px 36px;
     }
-    .form-card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 24px; }
+    .form-card h3 { font-size: 1.25rem; font-weight: 800; margin-bottom: 24px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
     .fg label { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: .8rem; color: var(--text); }
@@ -65,16 +80,19 @@
     }
     .fg input:focus, .fg select:focus, .fg textarea:focus {
       border-color: var(--teal);
-      box-shadow: 0 0 0 3px rgba(59,142,140,.1);
+      box-shadow: 0 0 0 4px rgba(20,184,166,.15);
     }
     .fg textarea { resize: vertical; min-height: 110px; }
-    .form-submit { width: 100%; margin-top: 6px; justify-content: center; font-size: .95rem; padding: 14px; border-radius: var(--radius); }
+    .form-submit { width: 100%; margin-top: 6px; justify-content: center; font-size: 1rem; padding: 15px; }
+    .form-error { font-size: .85rem; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 12px; }
+    .form-submit:disabled { opacity: .65; cursor: progress; }
     .form-hint { font-size: .77rem; color: var(--text-soft); text-align: center; margin-top: 10px; }
 
     @media (max-width: 768px) {
       .kontakt-grid { grid-template-columns: 1fr; }
       .form-row { grid-template-columns: 1fr; }
-      .form-card { padding: 24px 20px; }
+      .form-card { padding: 28px 20px; }
+      .kontakt-grid { gap: 36px; }
     }
   </style>
 </head>
@@ -84,7 +102,7 @@
   <div class="nav-inner">
     <a href="index.html" class="nav-logo">
       <div class="nav-logo-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4"><g stroke="#fff"><circle cx="17.7" cy="15.5" r="5.6"/><path d="M8.2 38v-2.5a9.5 9.5 0 0 1 19 0V38"/></g><g stroke="#fcd34d"><circle cx="36.3" cy="23.6" r="3.7"/><path d="M31.2 38v-1a5.1 5.1 0 0 1 10.2 0v1"/></g></g></svg>
       </div>
       <div class="nav-logo-text">
         <strong>B & H – Schulbegleitung</strong>
@@ -98,7 +116,7 @@
       <a href="ueber-uns.html">Über uns</a>
       <a href="kontakt.html" class="nav-contact active">Kontakt</a>
     </div>
-    <button class="nav-mobile-btn" id="mobileBtn" aria-label="Menü"><span></span><span></span><span></span></button>
+    <button class="nav-mobile-btn" id="mobileBtn" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
@@ -119,14 +137,14 @@
         <p>Wir melden uns in der Regel innerhalb von 1–2 Werktagen.</p>
         <div class="kontakt-details">
           <div class="k-item">
-            <div class="k-icon" style="font-size:2.6rem;">✉</div>
+            <div class="k-icon"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 7 9 6 9-6"/></svg></div>
             <div>
               <strong>E-Mail</strong>
               <a href="mailto:info@bh-schulbegleitung-hannover.de">info@bh-schulbegleitung-hannover.de</a>
             </div>
           </div>
           <div class="k-item">
-            <div class="k-icon">📍</div>
+            <div class="k-icon"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
             <div>
               <strong>Adresse</strong>
               <span>Am Sandberge 1<br/>31303 Burgdorf-Ehlershausen</span>
@@ -167,11 +185,12 @@
             <label for="nachricht">Nachricht *</label>
             <textarea id="nachricht" name="nachricht" placeholder="Beschreiben Sie kurz Ihr Anliegen …" required></textarea>
           </div>
+          <p id="formError" class="form-error" role="alert" hidden>Die Nachricht konnte leider nicht gesendet werden. Bitte versuchen Sie es erneut oder schreiben Sie uns direkt per E-Mail.</p>
           <button type="submit" class="btn btn-primary form-submit">Nachricht absenden</button>
           <p class="form-hint">Ihre Angaben behandeln wir vertraulich gemäß unserer <a href="datenschutz.html" style="color:var(--teal);">Datenschutzerklärung</a>.</p>
         </form>
-        <div id="formSuccess" style="display:none;text-align:center;padding:32px 16px;">
-          <div style="font-size:2.5rem;margin-bottom:14px;">✓</div>
+        <div id="formSuccess" class="pop-in" style="display:none;text-align:center;padding:32px 16px;" role="status">
+          <svg class="success-check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8 8 16-17"/></svg>
           <h3 style="font-family:'Outfit',sans-serif;margin-bottom:8px;">Nachricht gesendet</h3>
           <p style="font-size:.9rem;color:var(--text-soft)">Vielen Dank! Wir melden uns so bald wie möglich bei Ihnen.</p>
         </div>
@@ -185,6 +204,7 @@
   <div class="footer-inner">
     <div class="footer-top">
       <div class="footer-brand">
+        <img class="footer-logo" src="logo.svg" alt="" width="44" height="44" />
         <strong>Brackmann & Hogrefe GbR</strong>
         <p>Professionelle Schulbegleitung in Hannover und Umgebung nach SGB VIII und SGB IX.</p>
       </div>
@@ -212,15 +232,31 @@
 </footer>
 
 <script>
-  const btn = document.getElementById('mobileBtn');
-  const nav = document.getElementById('navLinks');
-  btn.addEventListener('click', () => nav.classList.toggle('open'));
-  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
 
-  function handleSubmit(e) {
+  /* Sendet die Nachricht im Hintergrund an Formspree und zeigt danach die Bestätigung. */
+  async function handleSubmit(e) {
     e.preventDefault();
-    document.getElementById('contactForm').style.display = 'none';
-    document.getElementById('formSuccess').style.display = 'block';
+    const form = document.getElementById('contactForm');
+    const button = form.querySelector('.form-submit');
+    const error = document.getElementById('formError');
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Wird gesendet …';
+    error.hidden = true;
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' }
+      });
+      if (!res.ok) throw new Error('Status ' + res.status);
+      form.style.display = 'none';
+      document.getElementById('formSuccess').style.display = 'block';
+    } catch (err) {
+      error.hidden = false;
+      button.disabled = false;
+      button.textContent = label;
+    }
   }
 </script>
 </body>

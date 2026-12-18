@@ -8,17 +8,25 @@
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <script>
+    /* Aktiviert die Einblend-Animationen; ohne site.js bleibt alles sichtbar. */
+    document.documentElement.classList.add('js');
+    setTimeout(function () { if (!window.__siteReady) document.documentElement.classList.remove('js'); }, 3000);
+  </script>
   <link rel="stylesheet" href="style.css" />
+  <script src="site.js" defer></script>
   <style>
     /* ── Stellenanzeigen ────────────────────────────── */
     .stellen-section { background: var(--bg); }
     .stelle {
       background: var(--white);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
       margin-bottom: 20px;
       overflow: hidden;
     }
+    .stelle:hover { box-shadow: var(--shadow-md); border-color: var(--teal-light); }
     .stelle-header {
       padding: 24px 28px;
       display: flex;
@@ -33,8 +41,8 @@
       font-family: 'Outfit', sans-serif;
       font-weight: 700;
       font-size: .73rem;
-      padding: 4px 10px;
-      border-radius: 4px;
+      padding: 4px 11px;
+      border-radius: 999px;
     }
     .badge-teal { background: var(--teal-light); color: var(--teal); }
     .badge-orange { background: #fef0e6; color: #c2410c; }
@@ -111,6 +119,7 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
       padding: 40px 44px;
     }
     .calc-toggle {
@@ -174,9 +183,10 @@
     .calc-slider::-webkit-slider-thumb:hover { box-shadow: 0 2px 14px rgba(13,148,136,.45); }
     .calc-slider-range { display: flex; justify-content: space-between; font-size: .75rem; color: var(--text-muted); margin-top: 6px; }
     .calc-result {
-      background: var(--white);
-      border: 1px solid var(--border);
+      background: linear-gradient(140deg, var(--teal-dark), var(--teal-ink));
+      color: #fff;
       border-radius: var(--radius-lg);
+      box-shadow: 0 20px 50px rgba(8,59,56,.28);
       padding: 28px 32px;
       display: flex;
       align-items: center;
@@ -184,19 +194,19 @@
       gap: 24px;
       flex-wrap: wrap;
     }
-    .calc-result-label { font-size: .8rem; color: var(--text-soft); font-weight: 500; margin-bottom: 4px; }
-    .calc-result-value { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 2rem; color: var(--teal-dark); display: block; }
+    .calc-result-label { font-size: .85rem; color: rgba(255,255,255,.75); font-weight: 500; margin-bottom: 4px; }
+    .calc-result-value { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: clamp(2.4rem, 10vw, 3.2rem); line-height: 1.1; letter-spacing: -.02em; color: #5eead4; display: inline-block; font-variant-numeric: tabular-nums; }
     .calc-extras { display: flex; gap: 12px; flex-wrap: wrap; }
     .calc-extra {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: var(--teal-bg);
-      border: 1px solid var(--teal-light);
-      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 999px;
       padding: 8px 14px;
       font-size: .82rem;
-      color: var(--teal-dark);
+      color: #fff;
       font-weight: 600;
       transition: opacity .3s;
     }
@@ -220,9 +230,10 @@
       background: var(--white);
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
       overflow: hidden;
     }
-    .quiz-progress { height: 4px; background: var(--border); }
+    .quiz-progress { height: 5px; background: var(--border); }
     .quiz-progress-bar {
       height: 100%;
       background: var(--teal);
@@ -242,7 +253,7 @@
     }
     .quiz-question {
       font-family: 'Outfit', sans-serif;
-      font-size: 1.15rem;
+      font-size: 1.3rem;
       font-weight: 700;
       color: var(--text);
       margin-bottom: 24px;
@@ -399,7 +410,12 @@
 
     @media (max-width: 768px) {
       .stelle-body { grid-template-columns: 1fr; gap: 0; }
-      .calc-wrapper, .quiz-body { padding: 28px 24px; }
+      .calc-wrapper, .quiz-body { padding: 26px 20px; }
+      .calc-result { padding: 24px 22px; }
+      .stelle-header { padding: 22px 20px; }
+      .stelle-body { padding: 0 20px 24px; }
+      .quiz-nav { flex-wrap: wrap; }
+      .quiz-nav .btn, .stelle-header .btn { flex: 1 1 auto; }
       .calc-result { flex-direction: column; align-items: flex-start; }
       .quiz-form .form-row { grid-template-columns: 1fr; }
     }
@@ -411,7 +427,7 @@
   <div class="nav-inner">
     <a href="index.html" class="nav-logo">
       <div class="nav-logo-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4"><g stroke="#fff"><circle cx="17.7" cy="15.5" r="5.6"/><path d="M8.2 38v-2.5a9.5 9.5 0 0 1 19 0V38"/></g><g stroke="#fcd34d"><circle cx="36.3" cy="23.6" r="3.7"/><path d="M31.2 38v-1a5.1 5.1 0 0 1 10.2 0v1"/></g></g></svg>
       </div>
       <div class="nav-logo-text">
         <strong>B & H – Schulbegleitung</strong>
@@ -425,7 +441,7 @@
       <a href="ueber-uns.html">Über uns</a>
       <a href="kontakt.html" class="nav-contact">Kontakt</a>
     </div>
-    <button class="nav-mobile-btn" id="mobileBtn" aria-label="Menü"><span></span><span></span><span></span></button>
+    <button class="nav-mobile-btn" id="mobileBtn" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
@@ -686,6 +702,7 @@
   <div class="footer-inner">
     <div class="footer-top">
       <div class="footer-brand">
+        <img class="footer-logo" src="logo.svg" alt="" width="44" height="44" />
         <strong>Brackmann & Hogrefe GbR</strong>
         <p>Professionelle Schulbegleitung in Hannover und Umgebung nach SGB VIII und SGB IX.</p>
       </div>
@@ -713,11 +730,6 @@
 </footer>
 
 <script>
-  /* ── Mobile Nav ─────────────────────────────────── */
-  const btn = document.getElementById('mobileBtn');
-  const nav = document.getElementById('navLinks');
-  btn.addEventListener('click', () => nav.classList.toggle('open'));
-  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
 
   /* ── Gehaltsrechner ─────────────────────────────── */
   const currentRate = 24;
