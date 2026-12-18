@@ -2,6 +2,67 @@
 (function () {
   'use strict';
   window.__siteReady = true;
+  var root = document.documentElement;
+
+  /* ── Seitenübergang: Vorhang auf ───────────────── */
+  function arrive() { root.classList.remove('is-leaving'); root.classList.add('is-loaded'); }
+  setTimeout(arrive, 180);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) arrive(); });
+
+  /* Vorhang zu, dann zur nächsten Seite */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target && a.target !== '_self') return;
+    var href = a.getAttribute('href');
+    if (!/^[\w-]+\.html(#.*)?$/.test(href)) return;
+    var url = new URL(a.href);
+    if (url.pathname === location.pathname) return; /* Sprung auf derselben Seite */
+    e.preventDefault();
+    root.classList.add('is-leaving');
+    setTimeout(function () { location.href = a.href; }, 480);
+  });
+
+  /* ── Überschriften in Wörter zerlegen ──────────── */
+  function split(el) {
+    var i = 0;
+    (function walk(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+        if (child.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          child.textContent.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+            var w = document.createElement('span'); w.className = 'w';
+            var inner = document.createElement('span'); inner.textContent = part;
+            inner.style.setProperty('--i', i++);
+            w.appendChild(inner); frag.appendChild(w);
+          });
+          node.replaceChild(frag, child);
+        } else if (child.nodeType === 1) { walk(child); }
+      });
+    })(el);
+    el.classList.add('split');
+  }
+  document.querySelectorAll('.page-header h1, .section-title').forEach(split);
+
+  /* ── Parallaxe im Seitenkopf ───────────────────── */
+  var header = document.querySelector('.page-header');
+  if (header) {
+    var grid = document.createElement('div');
+    grid.className = 'page-header-grid';
+    header.insertBefore(grid, header.firstChild);
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        header.style.setProperty('--sy', Math.min(window.scrollY, 900));
+        ticking = false;
+      });
+    }, { passive: true });
+  }
+
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ── Mobile Navigation ─────────────────────────── */
@@ -64,10 +125,10 @@
     });
     if (el.matches('[data-countup]') && !reduce) setTimeout(function () { countUp(el); }, delay);
     /* danach gelten wieder die normalen Hover-Übergänge */
-    setTimeout(function () { el.classList.add('is-done'); el.style.removeProperty('--rd'); }, delay + 900);
+    setTimeout(function () { el.classList.add('is-done'); el.style.removeProperty('--rd'); }, delay + 1300);
   }
 
-  if (reduce || !('IntersectionObserver' in window)) {
+  if (!('IntersectionObserver' in window)) {
     items.forEach(function (el) { el.classList.add('is-in', 'is-done'); });
   } else {
     var io = new IntersectionObserver(function (entries) {
@@ -75,9 +136,9 @@
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         io.unobserve(entry.target);
-        show(entry.target, Math.min(n++, 8) * 80);
+        show(entry.target, Math.min(n++, 8) * 120);
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
     items.forEach(function (el) { io.observe(el); });
   }
 
