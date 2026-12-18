@@ -9,18 +9,26 @@
   setTimeout(arrive, 180);
   window.addEventListener('pageshow', function (e) { if (e.persisted) arrive(); });
 
-  /* Vorhang zu, dann zur nächsten Seite */
+  /* Vorhang zu, dann zur nächsten Seite (über einen echten Link-Klick,
+     damit es auch in eingebetteten Ansichten funktioniert) */
+  var passThrough = false;
   document.addEventListener('click', function (e) {
+    if (passThrough) return;
     var a = e.target.closest('a[href]');
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (a.target && a.target !== '_self') return;
     var href = a.getAttribute('href');
     if (!/^[\w-]+\.html(#.*)?$/.test(href)) return;
-    var url = new URL(a.href);
-    if (url.pathname === location.pathname) return; /* Sprung auf derselben Seite */
+    if (new URL(a.href).pathname === location.pathname) return; /* Sprung auf derselben Seite */
     e.preventDefault();
     root.classList.add('is-leaving');
-    setTimeout(function () { location.href = a.href; }, 480);
+    setTimeout(function () {
+      passThrough = true;
+      a.click();
+      passThrough = false;
+      /* Falls der Wechsel nicht klappt, Seite wieder freigeben */
+      setTimeout(function () { root.classList.remove('is-leaving'); }, 2500);
+    }, 480);
   });
 
   /* ── Überschriften in Wörter zerlegen ──────────── */
