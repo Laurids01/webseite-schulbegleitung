@@ -8,18 +8,25 @@
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <script>
+    /* Aktiviert die Einblend-Animationen; ohne site.js bleibt alles sichtbar. */
+    document.documentElement.classList.add('js');
+    setTimeout(function () { if (!window.__siteReady) document.documentElement.classList.remove('js'); }, 3000);
+  </script>
   <link rel="stylesheet" href="style.css" />
+  <script src="site.js" defer></script>
   <style>
     .leistung-block {
       display: grid;
       grid-template-columns: 1fr 1.6fr;
       gap: 48px;
       align-items: start;
-      padding: 48px 0;
+      padding: 56px 0;
       border-bottom: 1px solid var(--border);
     }
-    .leistung-block:last-of-type { border-bottom: none; }
-    .leistung-meta { position: sticky; top: 80px; }
+    .leistung-block:first-of-type { padding-top: 0; }
+    .leistung-block:last-of-type { border-bottom: none; padding-bottom: 0; }
+    .leistung-meta { position: sticky; top: 96px; }
     .leistung-tag {
       display: inline-block;
       background: var(--teal-light);
@@ -27,11 +34,11 @@
       font-family: 'Outfit', sans-serif;
       font-weight: 700;
       font-size: .75rem;
-      padding: 5px 12px;
-      border-radius: 4px;
+      padding: 5px 13px;
+      border-radius: 999px;
       margin-bottom: 14px;
     }
-    .leistung-meta h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 10px; }
+    .leistung-meta h2 { font-size: 1.65rem; letter-spacing: -.02em; font-weight: 800; margin-bottom: 10px; }
     .leistung-meta p { font-size: .9rem; color: var(--text-soft); line-height: 1.7; }
     .leistung-content p {
       font-size: .93rem;
@@ -62,18 +69,18 @@
     .merkmal-liste li::before {
       content: '';
       display: block;
-      width: 6px;
-      height: 6px;
-      background: var(--teal-mid);
+      width: 20px;
+      height: 20px;
+      background: var(--teal-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d9488' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center / 13px no-repeat;
       border-radius: 50%;
       flex-shrink: 0;
-      margin-top: 8px;
+      margin-top: 2px;
     }
     .sgb-box {
-      background: var(--teal-light);
-      border: 1px solid var(--border);
+      background: var(--teal-bg);
+      border: 1px solid var(--teal-light);
       border-left: 4px solid var(--teal);
-      border-radius: 0 var(--radius) var(--radius) 0;
+      border-radius: var(--radius-sm) var(--radius) var(--radius) var(--radius-sm);
       padding: 18px 20px;
       margin-top: 20px;
     }
@@ -120,15 +127,7 @@
       background: var(--white);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 24px 28px;
-      margin-bottom: 16px;
-    }
-    .faq-card > strong {
-      display: block;
-      color: var(--teal-dark);
-      font-size: .97rem;
-      font-weight: 700;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
     }
     .faq-card p { font-size: .92rem; color: var(--text-soft); line-height: 1.7; margin: 0; }
 
@@ -158,7 +157,7 @@
       <a href="ueber-uns.html">Über uns</a>
       <a href="kontakt.html" class="nav-contact">Kontakt</a>
     </div>
-    <button class="nav-mobile-btn" id="mobileBtn" aria-label="Menü"><span></span><span></span><span></span></button>
+    <button class="nav-mobile-btn" id="mobileBtn" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
@@ -231,25 +230,33 @@
     <h2 class="section-title">Häufige Fragen von Eltern</h2>
     <p class="section-intro">Wir nehmen Ihnen die Sorgen im Bürokratie-Dschungel. Hier sind die wichtigsten Antworten.</p>
 
-    <div class="faq-card">
-      <strong>Was kostet die Schulbegleitung für uns als Familie?</strong>
-      <p>Für Sie als Eltern entstehen <strong style="color:var(--text)">keine Kosten</strong>. Die Schulbegleitung ist eine Leistung der Eingliederungshilfe. Nach erfolgreicher Beantragung und Bewilligung durch den zuständigen Träger (Jugendamt oder Sozialamt) wird das Budget direkt und zu 100 % von der Behörde übernommen.</p>
-    </div>
+    <details class="faq-card" open>
+      <summary>Was kostet die Schulbegleitung für uns als Familie?<span class="faq-icon" aria-hidden="true"></span></summary>
+      <div class="faq-body">
+        <p>Für Sie als Eltern entstehen <strong style="color:var(--text)">keine Kosten</strong>. Die Schulbegleitung ist eine Leistung der Eingliederungshilfe. Nach erfolgreicher Beantragung und Bewilligung durch den zuständigen Träger (Jugendamt oder Sozialamt) wird das Budget direkt und zu 100 % von der Behörde übernommen.</p>
+      </div>
+    </details>
 
-    <div class="faq-card">
-      <strong>In welchen Teilen Hannovers und Umgebung sind Sie aktiv?</strong>
-      <p>Wir decken die <strong style="color:var(--text)">gesamte Region Hannover</strong> ab. Dazu zählen neben dem Stadtgebiet Hannover alle umliegenden Gemeinden und Städte wie Springe, Burgdorf, Lehrte, Sehnde, Barsinghausen, Garbsen, Langenhagen, Ronnenberg, Neustadt, Wunstorf und Wedemark.</p>
-    </div>
+    <details class="faq-card">
+      <summary>In welchen Teilen Hannovers und Umgebung sind Sie aktiv?<span class="faq-icon" aria-hidden="true"></span></summary>
+      <div class="faq-body">
+        <p>Wir decken die <strong style="color:var(--text)">gesamte Region Hannover</strong> ab. Dazu zählen neben dem Stadtgebiet Hannover alle umliegenden Gemeinden und Städte wie Springe, Burgdorf, Lehrte, Sehnde, Barsinghausen, Garbsen, Langenhagen, Ronnenberg, Neustadt, Wunstorf und Wedemark.</p>
+      </div>
+    </details>
 
-    <div class="faq-card">
-      <strong>Wie lange dauert es von der Anfrage bis zur echten Begleitung?</strong>
-      <p>Das hängt stark von der Bearbeitungszeit der zuständigen Behörde ab (meist einige Wochen). Sobald die Bewilligung vorliegt, können wir dank unseres Netzwerks oft sehr zeitnah eine passende Kraft für Ihr Kind bereitstellen.</p>
-    </div>
+    <details class="faq-card">
+      <summary>Wie lange dauert es von der Anfrage bis zur echten Begleitung?<span class="faq-icon" aria-hidden="true"></span></summary>
+      <div class="faq-body">
+        <p>Das hängt stark von der Bearbeitungszeit der zuständigen Behörde ab (meist einige Wochen). Sobald die Bewilligung vorliegt, können wir dank unseres Netzwerks oft sehr zeitnah eine passende Kraft für Ihr Kind bereitstellen.</p>
+      </div>
+    </details>
 
-    <div class="faq-card">
-      <strong>Welche Schule oder Schulform ist abgedeckt?</strong>
-      <p>Wir begleiten Kinder an allen Schulformen – von der Grundschule über Haupt- und Realschule bis hin zu Förderschulen und Gymnasien. Entscheidend ist nicht die Schulform, sondern der individuelle Bedarf Ihres Kindes.</p>
-    </div>
+    <details class="faq-card">
+      <summary>Welche Schule oder Schulform ist abgedeckt?<span class="faq-icon" aria-hidden="true"></span></summary>
+      <div class="faq-body">
+        <p>Wir begleiten Kinder an allen Schulformen – von der Grundschule über Haupt- und Realschule bis hin zu Förderschulen und Gymnasien. Entscheidend ist nicht die Schulform, sondern der individuelle Bedarf Ihres Kindes.</p>
+      </div>
+    </details>
   </div>
 </section>
 
@@ -283,11 +290,5 @@
   </div>
 </footer>
 
-<script>
-  const btn = document.getElementById('mobileBtn');
-  const nav = document.getElementById('navLinks');
-  btn.addEventListener('click', () => nav.classList.toggle('open'));
-  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
-</script>
 </body>
 </html>

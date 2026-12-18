@@ -8,17 +8,25 @@
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <script>
+    /* Aktiviert die Einblend-Animationen; ohne site.js bleibt alles sichtbar. */
+    document.documentElement.classList.add('js');
+    setTimeout(function () { if (!window.__siteReady) document.documentElement.classList.remove('js'); }, 3000);
+  </script>
   <link rel="stylesheet" href="style.css" />
+  <script src="site.js" defer></script>
   <style>
     /* ── Stellenanzeigen ────────────────────────────── */
     .stellen-section { background: var(--bg); }
     .stelle {
       background: var(--white);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
       margin-bottom: 20px;
       overflow: hidden;
     }
+    .stelle:hover { box-shadow: var(--shadow-md); border-color: var(--teal-light); }
     .stelle-header {
       padding: 24px 28px;
       display: flex;
@@ -33,8 +41,8 @@
       font-family: 'Outfit', sans-serif;
       font-weight: 700;
       font-size: .73rem;
-      padding: 4px 10px;
-      border-radius: 4px;
+      padding: 4px 11px;
+      border-radius: 999px;
     }
     .badge-teal { background: var(--teal-light); color: var(--teal); }
     .badge-orange { background: #fef0e6; color: #c2410c; }
@@ -111,6 +119,7 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
       padding: 40px 44px;
     }
     .calc-toggle {
@@ -185,7 +194,7 @@
       flex-wrap: wrap;
     }
     .calc-result-label { font-size: .8rem; color: var(--text-soft); font-weight: 500; margin-bottom: 4px; }
-    .calc-result-value { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 2rem; color: var(--teal-dark); display: block; }
+    .calc-result-value { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 2.3rem; letter-spacing: -.02em; color: var(--teal-dark); display: inline-block; font-variant-numeric: tabular-nums; }
     .calc-extras { display: flex; gap: 12px; flex-wrap: wrap; }
     .calc-extra {
       display: flex;
@@ -220,9 +229,10 @@
       background: var(--white);
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
       overflow: hidden;
     }
-    .quiz-progress { height: 4px; background: var(--border); }
+    .quiz-progress { height: 5px; background: var(--border); }
     .quiz-progress-bar {
       height: 100%;
       background: var(--teal);
@@ -242,7 +252,7 @@
     }
     .quiz-question {
       font-family: 'Outfit', sans-serif;
-      font-size: 1.15rem;
+      font-size: 1.3rem;
       font-weight: 700;
       color: var(--text);
       margin-bottom: 24px;
@@ -425,7 +435,7 @@
       <a href="ueber-uns.html">Über uns</a>
       <a href="kontakt.html" class="nav-contact">Kontakt</a>
     </div>
-    <button class="nav-mobile-btn" id="mobileBtn" aria-label="Menü"><span></span><span></span><span></span></button>
+    <button class="nav-mobile-btn" id="mobileBtn" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
@@ -713,11 +723,6 @@
 </footer>
 
 <script>
-  /* ── Mobile Nav ─────────────────────────────────── */
-  const btn = document.getElementById('mobileBtn');
-  const nav = document.getElementById('navLinks');
-  btn.addEventListener('click', () => nav.classList.toggle('open'));
-  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
 
   /* ── Gehaltsrechner ─────────────────────────────── */
   const currentRate = 24;

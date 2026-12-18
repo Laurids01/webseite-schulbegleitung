@@ -8,11 +8,17 @@
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <script>
+    /* Aktiviert die Einblend-Animationen; ohne site.js bleibt alles sichtbar. */
+    document.documentElement.classList.add('js');
+    setTimeout(function () { if (!window.__siteReady) document.documentElement.classList.remove('js'); }, 3000);
+  </script>
   <link rel="stylesheet" href="style.css" />
+  <script src="site.js" defer></script>
   <style>
     .intro-section { background: var(--bg); }
-    .intro-text { max-width: 100%; }
-    .intro-text h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 16px; }
+    .intro-text { max-width: 760px; }
+    .intro-text h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); letter-spacing: -.025em; font-weight: 800; margin-bottom: 16px; }
     .intro-text p {
       font-size: .93rem;
       color: var(--text-soft);
@@ -25,7 +31,8 @@
       background: var(--white);
       border: 1px solid var(--border);
       border-left: 4px solid var(--teal);
-      border-radius: var(--radius);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
       padding: 36px 32px;
       display: flex;
       gap: 32px;
@@ -60,18 +67,17 @@
       padding: 28px 24px;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      border-top: 4px solid var(--teal);
+      border-radius: var(--radius-lg);
     }
-    .wert h3 { font-size: 1rem; font-weight: 800; margin-bottom: 8px; }
-    .wert p { font-size: .88rem; color: var(--text-soft); line-height: 1.7; }
+    .wert h3 { font-size: 1.12rem; font-weight: 800; margin-bottom: 8px; }
+    .wert p { font-size: .93rem; color: var(--text-soft); line-height: 1.7; }
 
     /* ── Team Grid ─────────────────────────────────── */
     .team-section { background: var(--white); }
     .team-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 22px;
       width: 100%;
     }
     .team-card {
@@ -79,16 +85,21 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       overflow: hidden;
-      transition: box-shadow .2s, transform .2s;
+      transition: box-shadow .35s, transform .35s var(--ease), border-color .35s;
     }
     .team-card:hover {
-      box-shadow: var(--shadow);
-      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-6px);
+      border-color: var(--teal-light);
     }
+    .team-photo-placeholder { transition: transform .6s var(--ease); }
+    .team-card:hover .team-photo-placeholder { transform: scale(1.07); }
+    .team-photo img { transition: transform .6s var(--ease); }
+    .team-card:hover .team-photo img { transform: scale(1.05); }
     .team-photo {
       width: 100%;
       aspect-ratio: 1 / 1;
-      background: var(--teal-light);
+      background: radial-gradient(circle at 30% 20%, #e6fffa, var(--teal-light) 70%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -139,14 +150,17 @@
       color: var(--teal);
       background: var(--teal-light);
       padding: 3px 10px;
-      border-radius: 4px;
-      letter-spacing: .04em;
+      border-radius: 999px;
+      letter-spacing: .02em;
     }
 
+    @media (max-width: 960px) {
+      .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 768px) {
       .intro-grid { grid-template-columns: 1fr; }
       .intro-visual { position: static; aspect-ratio: unset; padding: 40px; }
-      .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .team-grid { gap: 14px; }
       .werte-grid { grid-template-columns: 1fr; }
       .ap-card { flex-direction: column; gap: 20px; }
     }
@@ -175,7 +189,7 @@
       <a href="ueber-uns.html" class="active">Über uns</a>
       <a href="kontakt.html" class="nav-contact">Kontakt</a>
     </div>
-    <button class="nav-mobile-btn" id="mobileBtn" aria-label="Menü"><span></span><span></span><span></span></button>
+    <button class="nav-mobile-btn" id="mobileBtn" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
@@ -258,7 +272,7 @@
     </div>
 
     <!-- Hervorgehobener Ansprechpartner -->
-    <div style="margin-top: 112px;">
+    <div class="ap-head" style="margin-top: 96px;">
       <span class="section-label">Ihr direkter Ansprechpartner</span>
       <h2 class="section-title">Laurids Hoheisel</h2>
     </div>
@@ -292,18 +306,22 @@
     <p class="section-intro">Schulbegleitung ist mehr als eine Dienstleistung – sie ist eine Beziehung. Das prägt, wie wir arbeiten.</p>
     <div class="werte-grid">
       <div class="wert">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
         <h3>Das Kind im Mittelpunkt</h3>
         <p>Kein Kind ist wie das andere. Unsere Begleitung orientiert sich immer an den individuellen Stärken, Bedürfnissen und dem Umfeld des Kindes – nicht an Standardprozessen.</p>
       </div>
       <div class="wert">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
         <h3>Verlässlichkeit als Grundlage</h3>
         <p>Kinder mit Förderbedarf brauchen Stabilität. Deshalb legen wir großen Wert auf Kontinuität – dieselbe Begleitperson, verlässliche Abläufe, klare Kommunikation.</p>
       </div>
       <div class="wert">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
         <h3>Partnerschaft auf Augenhöhe</h3>
         <p>Wir arbeiten mit Familien, nicht für sie. Eltern kennen ihr Kind am besten – dieses Wissen ist für uns unverzichtbar.</p>
       </div>
       <div class="wert">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
         <h3>Gute Arbeitsbedingungen schaffen</h3>
         <p>Wer Kinder gut begleiten soll, muss selbst gut begleitet werden. Faire Bezahlung, klare Strukturen und echte Unterstützung für unser Team sind keine Extras – sie sind Voraussetzung.</p>
       </div>
@@ -341,11 +359,5 @@
   </div>
 </footer>
 
-<script>
-  const btn = document.getElementById('mobileBtn');
-  const nav = document.getElementById('navLinks');
-  btn.addEventListener('click', () => nav.classList.toggle('open'));
-  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
-</script>
 </body>
 </html>

@@ -8,7 +8,13 @@
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <script>
+    /* Aktiviert die Einblend-Animationen; ohne site.js bleibt alles sichtbar. */
+    document.documentElement.classList.add('js');
+    setTimeout(function () { if (!window.__siteReady) document.documentElement.classList.remove('js'); }, 3000);
+  </script>
   <link rel="stylesheet" href="style.css" />
+  <script src="site.js" defer></script>
   <style>
     /* ── Rechtstext (seitenspezifisch) ─────────────── */
     .page-header-inner { max-width: 760px; }
@@ -44,7 +50,7 @@
       <a href="ueber-uns.html">Über uns</a>
       <a href="kontakt.html" class="nav-contact">Kontakt</a>
     </div>
-    <button class="nav-mobile-btn" id="mobileBtn" aria-label="Menü"><span></span><span></span><span></span></button>
+    <button class="nav-mobile-btn" id="mobileBtn" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
@@ -153,11 +159,5 @@
   </div>
 </footer>
 
-<script>
-  const btn = document.getElementById('mobileBtn');
-  const nav = document.getElementById('navLinks');
-  btn.addEventListener('click', () => nav.classList.toggle('open'));
-  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
-</script>
 </body>
 </html>
