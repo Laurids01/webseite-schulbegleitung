@@ -37,7 +37,8 @@
       transition: transform .3s var(--ease), box-shadow .3s, border-color .3s;
     }
     .k-item:hover { transform: translateX(6px); box-shadow: var(--shadow); border-color: var(--teal-light); }
-    .k-item a { word-break: break-word; }
+    .k-item > div:last-child { min-width: 0; }
+    .k-item a { overflow-wrap: anywhere; }
     .k-icon {
       width: 44px;
       height: 44px;
@@ -46,7 +47,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.35rem;
+      color: var(--teal);
       flex-shrink: 0;
       margin-top: 2px;
     }
@@ -90,7 +91,8 @@
     @media (max-width: 768px) {
       .kontakt-grid { grid-template-columns: 1fr; }
       .form-row { grid-template-columns: 1fr; }
-      .form-card { padding: 24px 20px; }
+      .form-card { padding: 28px 20px; }
+      .kontakt-grid { gap: 36px; }
     }
   </style>
 </head>
@@ -135,14 +137,14 @@
         <p>Wir melden uns in der Regel innerhalb von 1–2 Werktagen.</p>
         <div class="kontakt-details">
           <div class="k-item">
-            <div class="k-icon" style="font-size:2.6rem;">✉</div>
+            <div class="k-icon"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 7 9 6 9-6"/></svg></div>
             <div>
               <strong>E-Mail</strong>
               <a href="mailto:info@bh-schulbegleitung-hannover.de">info@bh-schulbegleitung-hannover.de</a>
             </div>
           </div>
           <div class="k-item">
-            <div class="k-icon">📍</div>
+            <div class="k-icon"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
             <div>
               <strong>Adresse</strong>
               <span>Am Sandberge 1<br/>31303 Burgdorf-Ehlershausen</span>

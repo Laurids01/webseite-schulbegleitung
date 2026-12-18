@@ -183,9 +183,10 @@
     .calc-slider::-webkit-slider-thumb:hover { box-shadow: 0 2px 14px rgba(13,148,136,.45); }
     .calc-slider-range { display: flex; justify-content: space-between; font-size: .75rem; color: var(--text-muted); margin-top: 6px; }
     .calc-result {
-      background: var(--white);
-      border: 1px solid var(--border);
+      background: linear-gradient(140deg, var(--teal-dark), var(--teal-ink));
+      color: #fff;
       border-radius: var(--radius-lg);
+      box-shadow: 0 20px 50px rgba(8,59,56,.28);
       padding: 28px 32px;
       display: flex;
       align-items: center;
@@ -193,19 +194,19 @@
       gap: 24px;
       flex-wrap: wrap;
     }
-    .calc-result-label { font-size: .8rem; color: var(--text-soft); font-weight: 500; margin-bottom: 4px; }
-    .calc-result-value { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 2.3rem; letter-spacing: -.02em; color: var(--teal-dark); display: inline-block; font-variant-numeric: tabular-nums; }
+    .calc-result-label { font-size: .85rem; color: rgba(255,255,255,.75); font-weight: 500; margin-bottom: 4px; }
+    .calc-result-value { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: clamp(2.4rem, 10vw, 3.2rem); line-height: 1.1; letter-spacing: -.02em; color: #5eead4; display: inline-block; font-variant-numeric: tabular-nums; }
     .calc-extras { display: flex; gap: 12px; flex-wrap: wrap; }
     .calc-extra {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: var(--teal-bg);
-      border: 1px solid var(--teal-light);
-      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 999px;
       padding: 8px 14px;
       font-size: .82rem;
-      color: var(--teal-dark);
+      color: #fff;
       font-weight: 600;
       transition: opacity .3s;
     }
@@ -409,7 +410,12 @@
 
     @media (max-width: 768px) {
       .stelle-body { grid-template-columns: 1fr; gap: 0; }
-      .calc-wrapper, .quiz-body { padding: 28px 24px; }
+      .calc-wrapper, .quiz-body { padding: 26px 20px; }
+      .calc-result { padding: 24px 22px; }
+      .stelle-header { padding: 22px 20px; }
+      .stelle-body { padding: 0 20px 24px; }
+      .quiz-nav { flex-wrap: wrap; }
+      .quiz-nav .btn, .stelle-header .btn { flex: 1 1 auto; }
       .calc-result { flex-direction: column; align-items: flex-start; }
       .quiz-form .form-row { grid-template-columns: 1fr; }
     }
@@ -445,6 +451,11 @@
     <h1>Schulbegleiter (m/w/d) unbefristet gesucht</h1>
     <p>Wir suchen qualifizierte Menschen, die mit Herz dabei sind. Bewerben Sie sich jetzt in Hannover und Umgebung.</p>
   </div>
+</div>
+
+<!-- Laufband -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track"><span>Unbefristet</span><span>24 € Stundenlohn</span><span>Teilzeit &amp; Vollzeit</span><span>Hannover &amp; Region</span><span>Bis zu 1.000 € Weihnachtsgeld</span><span>Bis zu 100 € Fahrtkosten</span><span>Mit Herz dabei</span><span>Unbefristet</span><span>24 € Stundenlohn</span><span>Teilzeit &amp; Vollzeit</span><span>Hannover &amp; Region</span><span>Bis zu 1.000 € Weihnachtsgeld</span><span>Bis zu 100 € Fahrtkosten</span><span>Mit Herz dabei</span></div>
 </div>
 
 <!-- Gehaltsrechner -->

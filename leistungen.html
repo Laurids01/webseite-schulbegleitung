@@ -26,11 +26,34 @@
     }
     .leistung-block:first-of-type { padding-top: 0; }
     .leistung-block:last-of-type { border-bottom: none; padding-bottom: 0; }
-    .leistung-meta { position: sticky; top: 96px; }
+    .leistung-meta {
+      position: sticky;
+      top: 96px;
+      isolation: isolate;
+      overflow: hidden;
+      contain: paint;
+      color: #fff;
+      background: linear-gradient(140deg, var(--teal-dark), var(--teal-ink));
+      border-radius: var(--radius-xl);
+      padding: 34px 30px 38px;
+      box-shadow: 0 24px 60px rgba(8,59,56,.25);
+    }
+    .leistung-block:nth-of-type(2) .leistung-meta { background: linear-gradient(140deg, #fbbf24, #f59e0b 55%, #ea8a04); color: #3b2503; }
+    .leistung-meta::after {
+      content: attr(data-nr);
+      position: absolute;
+      z-index: -1;
+      right: 14px; bottom: -34px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 9rem;
+      line-height: 1;
+      opacity: .14;
+    }
     .leistung-tag {
       display: inline-block;
-      background: var(--teal-light);
-      color: var(--teal);
+      background: rgba(255,255,255,.2);
+      color: inherit;
       font-family: 'Outfit', sans-serif;
       font-weight: 700;
       font-size: .75rem;
@@ -38,8 +61,8 @@
       border-radius: 999px;
       margin-bottom: 14px;
     }
-    .leistung-meta h2 { font-size: 1.65rem; letter-spacing: -.02em; font-weight: 800; margin-bottom: 10px; }
-    .leistung-meta p { font-size: .9rem; color: var(--text-soft); line-height: 1.7; }
+    .leistung-meta h2 { color: inherit; font-size: clamp(1.6rem, 6vw, 2rem); letter-spacing: -.02em; font-weight: 800; margin-bottom: 10px; }
+    .leistung-meta p { font-size: .97rem; color: inherit; opacity: .88; line-height: 1.7; }
     .leistung-content p {
       font-size: .93rem;
       color: var(--text-soft);
@@ -134,6 +157,7 @@
     @media (max-width: 768px) {
       .leistung-block { grid-template-columns: 1fr; gap: 24px; }
       .leistung-meta { position: static; }
+      .leistung-block { padding: 40px 0; }
     }
   </style>
 </head>
@@ -174,7 +198,7 @@
   <div class="section-inner">
 
     <div class="leistung-block">
-      <div class="leistung-meta">
+      <div class="leistung-meta" data-nr="01">
         <span class="leistung-tag">SGB VIII · SGB IX</span>
         <h2>Qualifizierte Schulbegleitung</h2>
         <p>Begleitung durch pädagogisch oder therapeutisch ausgebildete Fachkräfte für Kinder mit komplexeren Unterstützungsbedarfen.</p>
@@ -197,7 +221,7 @@
     </div>
 
     <div class="leistung-block">
-      <div class="leistung-meta">
+      <div class="leistung-meta" data-nr="02">
         <span class="leistung-tag">SGB VIII · SGB IX</span>
         <h2>Unqualifizierte Schulbegleitung</h2>
         <p>Praktische Alltagsbegleitung durch geschulte Personen – für Kinder, die im Schulalltag Orientierung und Unterstützung brauchen.</p>
@@ -224,7 +248,7 @@
 </section>
 
 <!-- FAQ -->
-<section class="section faq-section">
+<section class="section faq-section" style="padding-bottom: 0;">
   <div class="section-inner">
     <span class="section-label">Fragen & Antworten</span>
     <h2 class="section-title">Häufige Fragen von Eltern</h2>
@@ -257,6 +281,17 @@
         <p>Wir begleiten Kinder an allen Schulformen – von der Grundschule über Haupt- und Realschule bis hin zu Förderschulen und Gymnasien. Entscheidend ist nicht die Schulform, sondern der individuelle Bedarf Ihres Kindes.</p>
       </div>
     </details>
+  </div>
+</section>
+
+<!-- Kontakt-CTA -->
+<section class="cta-band spaced on-bg">
+  <div class="cta-band-inner">
+    <div>
+      <h2>Kontakt aufnehmen</h2>
+      <p>Ob Anfrage, Bewerbung oder eine einfache Frage – schreiben Sie uns, wir antworten schnell.</p>
+    </div>
+    <a href="kontakt.html" class="btn btn-white">Nachricht schreiben <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
   </div>
 </section>
 

@@ -19,9 +19,10 @@
     .intro-section { background: var(--bg); }
     .intro-text { max-width: 760px; }
     .intro-text h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); letter-spacing: -.025em; font-weight: 800; margin-bottom: 16px; }
+    .intro-text h2 { color: #fff; }
     .intro-text p {
-      font-size: .93rem;
-      color: var(--text-soft);
+      font-size: 1rem;
+      color: rgba(255,255,255,.8);
       line-height: 1.8;
       margin-bottom: 16px;
     }
@@ -30,9 +31,9 @@
     .ap-card {
       background: var(--white);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--teal);
+      border-left: 4px solid var(--amber);
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow);
       padding: 36px 32px;
       display: flex;
       gap: 32px;
@@ -121,6 +122,12 @@
       width: 100%;
       height: 100%;
     }
+    .team-card:nth-child(2) .team-photo { background: radial-gradient(circle at 30% 20%, #fff7df, #fde68a 75%); }
+    .team-card:nth-child(2) .team-photo-initials, .team-card:nth-child(2) .team-photo svg { color: #b45309; }
+    .team-card:nth-child(3) .team-photo { background: radial-gradient(circle at 30% 20%, #1c8f86, var(--teal-ink) 80%); }
+    .team-card:nth-child(3) .team-photo-initials, .team-card:nth-child(3) .team-photo svg { color: #fff; }
+    .team-card:nth-child(4) .team-photo { background: radial-gradient(circle at 30% 20%, #5eead4, var(--teal) 80%); }
+    .team-card:nth-child(4) .team-photo-initials, .team-card:nth-child(4) .team-photo svg { color: #fff; }
     .team-photo-initials {
       font-family: 'Outfit', sans-serif;
       font-weight: 800;
@@ -165,7 +172,12 @@
       .ap-card { flex-direction: column; gap: 20px; }
     }
     @media (max-width: 480px) {
-      .team-grid { grid-template-columns: 1fr; }
+      .team-grid { gap: 12px; }
+      .team-photo-initials { font-size: 1.7rem; }
+      .team-photo svg { width: 44px; height: 44px; }
+      .team-info { padding: 14px 14px 16px; }
+      .team-info h3 { font-size: .92rem; }
+      .team-role { font-size: .68rem; border-radius: 10px; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
     }
   </style>
 </head>
@@ -286,7 +298,7 @@
 </section>
 
 <!-- Intro -->
-<section class="section intro-section">
+<section class="section intro-section section-dark">
   <div class="section-inner">
     <div class="intro-text">
         <span class="section-label">Brackmann & Hogrefe GbR</span>
@@ -299,7 +311,7 @@
 </section>
 
 <!-- Werte -->
-<section class="section werte-section">
+<section class="section werte-section" style="padding-bottom: 0;">
   <div class="section-inner">
     <span class="section-label">Unsere Haltung</span>
     <h2 class="section-title">Was uns leitet</h2>
@@ -326,6 +338,17 @@
         <p>Wer Kinder gut begleiten soll, muss selbst gut begleitet werden. Faire Bezahlung, klare Strukturen und echte Unterstützung für unser Team sind keine Extras – sie sind Voraussetzung.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- Kontakt-CTA -->
+<section class="cta-band spaced on-white">
+  <div class="cta-band-inner">
+    <div>
+      <h2>Kontakt aufnehmen</h2>
+      <p>Ob Anfrage, Bewerbung oder eine einfache Frage – schreiben Sie uns, wir antworten schnell.</p>
+    </div>
+    <a href="kontakt.html" class="btn btn-white">Nachricht schreiben <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
   </div>
 </section>
 
