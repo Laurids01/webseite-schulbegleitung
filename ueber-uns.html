@@ -31,14 +31,23 @@
     .ap-card {
       background: var(--white);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--amber);
+      position: relative;
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow);
-      padding: 36px 32px;
+      padding: 34px 32px 34px 48px;
       display: flex;
       gap: 32px;
       align-items: flex-start;
       width: 100%;
+    }
+    /* Akzentlinie innen, damit die runden Ecken sauber bleiben */
+    .ap-card::before {
+      content: '';
+      position: absolute;
+      left: 24px; top: 34px; bottom: 34px;
+      width: 4px;
+      border-radius: 4px;
+      background: linear-gradient(var(--teal-mid), var(--teal-dark));
     }
     .ap-avatar {
       width: 72px;
@@ -169,7 +178,8 @@
       .intro-visual { position: static; aspect-ratio: unset; padding: 40px; }
       .team-grid { gap: 14px; }
       .werte-grid { grid-template-columns: 1fr; }
-      .ap-card { flex-direction: column; gap: 20px; }
+      .ap-card { flex-direction: column; gap: 20px; padding: 26px 22px 26px 40px; }
+      .ap-card::before { left: 18px; top: 26px; bottom: 26px; }
     }
     @media (max-width: 480px) {
       .team-grid { gap: 12px; }
