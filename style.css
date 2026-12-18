@@ -874,30 +874,6 @@ footer::before {
 }
 @keyframes cue { 0% { opacity: 0; transform: translateY(-2px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(16px); } }
 
-/* ── Laufband ────────────────────────────────────── */
-.marquee {
-  overflow: hidden;
-  background: var(--teal-ink);
-  color: #fff;
-  padding: 20px 0;
-  border-block: 1px solid rgba(255,255,255,.08);
-}
-.marquee-track { display: flex; width: max-content; animation: marquee 26s linear infinite; }
-.marquee-track span {
-  display: inline-flex;
-  align-items: center;
-  gap: 28px;
-  padding-right: 28px;
-  font-family: 'Outfit', sans-serif;
-  font-weight: 800;
-  font-size: clamp(1.25rem, 5vw, 2rem);
-  letter-spacing: -.01em;
-  white-space: nowrap;
-}
-.marquee-track span::after { content: '✦'; color: var(--amber); font-size: .7em; }
-.marquee-track span:nth-child(even) { color: #5eead4; }
-@keyframes marquee { to { transform: translateX(-50%); } }
-
 /* ── Kräftigere Scroll-Einblendungen ─────────────── */
 .js :is(.section-label, .section-title, .section-intro, .fact-card, .team-stat, .path-card,
         .stats-cta, .cta-band-inner, .calc-wrapper, .quiz-wrapper, .stelle, .leistung-meta,
@@ -1002,7 +978,7 @@ footer::before {
   html { scroll-behavior: auto; }
   .js body::before, .js body::after { transform: none; opacity: 0; transition: opacity .3s; }
   .js:not(.is-loaded) body::after, .js.is-leaving body::before { opacity: 1; }
-  .page-header::before, .page-header::after, .page-header-grid, .hero-chip, .hero-ring, .marquee-track,
+  .page-header::before, .page-header::after, .page-header-grid, .hero-chip, .hero-ring,
   .section-dark::before, .cta-band-inner::before, .scroll-cue::after, .page-header h1 em .w > span, .shimmer { animation: none !important; }
   .page-header-inner { transform: none; opacity: 1; }
   .split .w > span { transform: none !important; }
