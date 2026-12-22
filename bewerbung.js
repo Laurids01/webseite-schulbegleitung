@@ -1,299 +1,281 @@
 /* B & H – Schulbegleitung Hannover · Schnellbewerbung (jobs.html)
-   Ablauf: Qualifikationsart → Abschluss → Stunden → Start → Kontaktdaten → Bestätigung */
+   Ablauf: Qualifikations-Check mit Ergebnis → Arbeitszeit → Kontaktdaten → Bestätigung.
+   Welche Fragen kommen und was dabei herauskommt, entscheidet qualifikation.js. */
 (function () {
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
-  var form = $('applyForm');
-  if (!form) return;
+  var form = $('applyForm'), Q = window.Qualifikation;
+  if (!form || !Q) return;
 
-  /* ── Voraussetzungen und Hinweise ────────────────────
-     Quelle: Fachkraftmatrix Schulassistenz, Region Hannover und
-     Landeshauptstadt Hannover, Stand 18.06.2026. */
-  var REQ = {
-    b2: {
-      de: 'Deutschkenntnisse auf B2-Niveau.',
-      en: 'German language skills at B2 level.'
-    },
-    jahr1: {
-      de: 'insgesamt 1 Jahr Berufserfahrung mit Familien, Kindern und Jugendlichen (mindestens 50 % einer Vollzeitstelle).',
-      en: 'a total of 1 year of professional experience with families, children and young people (at least 50% of a full-time position).'
-    },
-    b2jahr1: {
-      de: 'Deutschkenntnisse auf B2-Niveau UND insgesamt 1 Jahr Berufserfahrung mit Familien, Kindern und Jugendlichen (mindestens 50 % einer Vollzeitstelle).',
-      en: 'German language skills at B2 level AND a total of 1 year of professional experience with families, children and young people (at least 50% of a full-time position).'
-    },
-    kurs: {
-      de: 'Qualifizierungskurs Schulassistenz/Inklusionsfachkraft.',
-      en: 'qualification course for school assistance / inclusion specialist.'
-    },
-    kursOder2: {
-      de: 'Qualifizierungskurs Schulassistenz/Inklusionsfachkraft ODER insgesamt 2 Jahre Berufserfahrung mit Familien, Kindern und Jugendlichen (mindestens 50 % einer Vollzeitstelle).',
-      en: 'qualification course for school assistance / inclusion specialist OR a total of 2 years of professional experience with families, children and young people (at least 50% of a full-time position).'
-    },
-    kursOder2Schule: {
-      de: 'Qualifizierungskurs Schulassistenz/Inklusionsfachkraft ODER insgesamt 2 Jahre Berufserfahrung in einem pädagogischen Arbeitsbereich in einer Schule (mindestens 50 % einer Vollzeitstelle).',
-      en: 'qualification course for school assistance / inclusion specialist OR a total of 2 years of professional experience in an educational role at a school (at least 50% of a full-time position).'
-    },
-    weiterbildung: {
-      de: 'Qualifizierungskurs Schulassistenz/Inklusionsfachkraft ODER 2 Jahre in einem pädagogischen Arbeitsbereich in einer Schule ODER 3 Jahre Berufserfahrung mit Familien, Kindern und Jugendlichen (jeweils mindestens 50 % einer Vollzeitstelle).',
-      en: 'qualification course for school assistance / inclusion specialist OR 2 years in an educational role at a school OR 3 years of professional experience with families, children and young people (each at least 50% of a full-time position).'
-    },
-    kursUnd1: {
-      de: 'Qualifizierungskurs Schulassistenz/Inklusionsfachkraft UND 1 Jahr Berufserfahrung mit Familien, Kindern und Jugendlichen (mindestens 50 % einer Vollzeitstelle).',
-      en: 'qualification course for school assistance / inclusion specialist AND 1 year of professional experience with families, children and young people (at least 50% of a full-time position).'
-    },
-    erfahrung: {
-      de: 'mindestens 6 Tage (48 Std.) passende Fort- oder Weiterbildungen UND mindestens 3 Jahre Berufserfahrung in der Schulassistenz (mindestens 50 % einer Vollzeitstelle), immer in Abstimmung mit den Fachteams.',
-      en: 'at least 6 days (48 hrs) of relevant further training AND at least 3 years of professional experience in school assistance (at least 50% of a full-time position), always in consultation with the specialist teams.'
-    }
-  };
-  var INFO = {
-    sgb9: { de: 'Anerkannt im Rahmen SGB IX.', en: 'Recognised under SGB IX.' },
-    koerper: {
-      de: 'Nur im Rahmen SGB IX bei ausschließlich körperlicher Behinderung.',
-      en: 'Only under SGB IX for exclusively physical disability.'
-    },
-    semester3: { de: 'Qualifiziert ab dem 3. Semester.', en: 'Qualified from the 3rd semester onwards.' }
-  };
-
-  /* n: Name, c: Kategorie, req/info: Schlüssel von oben, k: weitere Suchwörter */
-  var QUALS = {
-    hochschule: [
-      { n: 'Soziale Arbeit / Sozialpädagogik', c: 1, k: 'sozialarbeiter' },
-      { n: 'Heilpädagogik', c: 1 },
-      { n: 'Sonderpädagogik', c: 1, k: 'förderschullehrer' },
-      { n: 'Kindheitspädagogik', c: 1 },
-      { n: 'Kindheitswissenschaften', c: 1 },
-      { n: 'Frühkindliche inklusive Bildung (BiB)', c: 1 },
-      { n: 'Pädagogik', c: 1 },
-      { n: 'Rehabilitationspädagogik', c: 1 },
-      { n: 'Sozial- und Organisationspädagogik', c: 1 },
-      { n: 'Psychologie (Diplom / Master)', c: 1, k: 'psychologe' },
-      { n: 'Psychologie Bachelor mit pädagogischem Schwerpunkt', c: 1, k: 'psychologe' },
-      { n: 'Erziehungs- und/oder Bildungswissenschaften', c: 1, k: 'erziehungswissenschaften' },
-      { n: 'Lehramt (2. Staatsexamen oder Masterabschluss)', c: 1, k: 'lehrer lehrkraft' },
-      { n: 'Lehramt (Bachelorabschluss oder 1. Staatsexamen)', c: 1, k: 'lehrer lehrkraft' },
-      { n: 'Grundschulpädagogik', c: 1, k: 'grundschullehrer' },
-      { n: 'Psychologie Bachelor ohne pädagogischen Schwerpunkt', c: 1, k: 'psychologe' },
-      { n: 'Gleichwertiger ausländischer Hochschulabschluss (Kategorie 1)', c: 1, req: 'b2', k: 'ausland foreign abroad' },
-      { n: 'Waldorfpädagogik', c: 2, req: 'jahr1' },
-      { n: 'Sprach- und Informationswiss. mit Lehramtsoption', c: 2, req: 'jahr1' },
-      { n: 'Kulturpädagogik', c: 2, req: 'jahr1' },
-      { n: 'Religions- und Gemeindepädagogik', c: 2, req: 'jahr1', k: 'theologie' },
-      { n: 'Musiktherapie', c: 2, req: 'jahr1' },
-      { n: 'Gleichwertiger ausländischer Hochschulabschluss (Kategorie 2)', c: 2, req: 'b2jahr1', k: 'ausland foreign abroad' },
-      { n: 'Logopädie', c: 3, req: 'kursOder2' },
-      { n: 'Staatliche/r Atem-, Sprech- und Stimmlehrer/in', c: 3, req: 'kursOder2' },
-      { n: 'Sozialwissenschaften', c: 3, req: 'kursOder2', k: 'soziologie' },
-      { n: 'Kunsttherapie', c: 3, req: 'kursOder2' },
-      { n: 'Kunstpädagogik', c: 3, req: 'kursOder2' },
-      { n: 'Gesundheitspsychologie', c: 3, req: 'kursOder2' },
-      { n: 'Gesundheitsbildung und -pädagogik', c: 3, req: 'kursOder2' },
-      { n: 'Medizinpädagogik', c: 3, req: 'kursOder2' },
-      { n: 'Spiel- und Medienpädagogik', c: 3, req: 'kursOder2' },
-      { n: 'Wirtschaftspädagogik', c: 3, req: 'kursOder2' },
-      { n: 'Elementare Musikpädagogik', c: 3, req: 'kursOder2' },
-      { n: 'Musikerziehung', c: 3, req: 'kursOder2' },
-      { n: 'Theaterpädagogik', c: 3, req: 'kursOder2' },
-      { n: 'Pflegepädagogik', c: 3, req: 'kursOder2' },
-      { n: 'Berufspädagogik im Gesundheitswesen', c: 3, req: 'kursOder2' },
-      { n: 'Rehabilitation (Hochschulstudium)', c: 3, req: 'kursOder2' },
-      { n: 'Gesundheits- und Pflegepädagogik', c: 3, req: 'kursOder2' },
-      { n: 'Gemeindepädagogik und Diakonie', c: 3, req: 'kursOder2' },
-      { n: 'Freizeitpädagogik', c: 3, req: 'kursOder2' },
-      { n: 'Sport- und Bewegungspädagogik', c: 3, req: 'kursOder2', k: 'sportwissenschaft' },
-      { n: 'Heilpraktiker/in der Psychotherapie (staatl. anerkannt)', c: 3, req: 'kursOder2' },
-      { n: 'Ausländischer Hochschulabschluss (Kat. 1+2, Nicht-EHEA-Land)', c: 3, req: 'kursOder2Schule', k: 'ausland foreign abroad' },
-      { n: 'Studium Kat. 1+2 ohne Abschluss – mit Leistungsnachweisen (mind. 6 Semester / 3 Jahre)', c: 3, req: 'kursOder2', k: 'abgebrochen' }
-    ],
-    ausbildung: [
-      { n: 'Erzieher/in', c: 1 },
-      { n: 'Abschluss „Jugend- und Heimerziehung“', c: 1 },
-      { n: 'Heilerziehungspfleger/in', c: 1, k: 'hep' },
-      { n: 'Heilpädagog/in', c: 1 },
-      { n: 'Ergotherapeut/in', c: 1, k: 'ergotherapie' },
-      { n: 'Gesundheits- und Kinderkrankenpfleger/in', c: 1, info: 'sgb9', k: 'kinderkrankenschwester' },
-      { n: 'Gleichwertige ausländische Berufsausbildung (Kategorie 1)', c: 1, req: 'b2', k: 'ausland foreign abroad' },
-      { n: 'Sozialassistenz / Heilerziehungspflegeassistenz / sozialpädagogische Assistenz / Erzieherassistenz', c: 2, req: 'jahr1', k: 'sozialassistent sozialpädagogischer assistent spa' },
-      { n: 'Kinderpfleger/in', c: 2, req: 'jahr1' },
-      { n: 'Waldorfpädagogik (Ausbildung)', c: 2, req: 'jahr1' },
-      { n: 'Gleichwertige ausländische Berufsausbildung (Kategorie 2)', c: 2, req: 'b2jahr1', k: 'ausland foreign abroad' },
-      { n: 'Gesundheits- und Krankenpflege', c: 2, req: 'jahr1', info: 'koerper', k: 'krankenschwester krankenpfleger' },
-      { n: 'Altenpflege', c: 2, req: 'jahr1', info: 'koerper' },
-      { n: 'Pflegefachmann/-frau', c: 2, req: 'jahr1', info: 'koerper', k: 'pflegefachfrau pflegefachkraft' },
-      { n: 'Physiotherapeut/in', c: 2, req: 'jahr1', info: 'koerper', k: 'physiotherapie' },
-      { n: 'Medizinische/r Fachangestellte/r (MFA)', c: 2, req: 'jahr1', info: 'koerper', k: 'arzthelfer' },
-      { n: 'Gesundheits- und Krankenpflege', c: 3, req: 'kursOder2', k: 'krankenschwester krankenpfleger' },
-      { n: 'Kinderkrankenpflege', c: 3, req: 'kursOder2', k: 'kinderkrankenschwester' },
-      { n: 'Altenpflege', c: 3, req: 'kursOder2' },
-      { n: 'Pflegefachmann/-frau', c: 3, req: 'kursOder2', k: 'pflegefachfrau pflegefachkraft' },
-      { n: 'Physiotherapeut/in', c: 3, req: 'kursOder2', k: 'physiotherapie' },
-      { n: 'Medizinische/r Fachangestellte/r (MFA)', c: 3, req: 'kursOder2', k: 'arzthelfer' },
-      { n: 'Pflegehelfer/in', c: 3, req: 'kursUnd1' },
-      { n: 'Kinderpflegehelfer/in', c: 3, req: 'kursUnd1' },
-      { n: 'Staatl. anerkannte Fachkraft für Pflegeassistenz', c: 3, req: 'kursUnd1', k: 'pflegeassistent' },
-      { n: 'Ausländische Berufsausbildung (Kat. 1+2, Nicht-EHEA-Land)', c: 3, req: 'kursOder2Schule', k: 'ausland foreign abroad' },
-      { n: 'Ausbildung Kat. 1+2 ohne Abschluss – mit Leistungsnachweisen (mind. 6 Semester / 3 Jahre)', c: 3, req: 'kursOder2', k: 'abgebrochen' }
-    ],
-    weiterbildung: [
-      { n: 'Qualifizierungskurs Schulassistenz/Inklusionsfachkraft nach Standard der Region Hannover (mind. 1.100 Std.)', c: 3, req: 'jahr1' },
-      { n: 'Kindertagespflegeperson', c: 3, req: 'weiterbildung', k: 'tagesmutter tagesvater' },
-      { n: 'Sozialpäd. Vollzeitpflegeperson (§ 33 SGB VIII)', c: 3, req: 'weiterbildung', k: 'pflegeeltern' },
-      { n: 'Pädagogische Mitarbeiter/in (3–6 Monate Fortbildung)', c: 3, req: 'weiterbildung' },
-      { n: 'Reha-pädagogische Weiterbildung', c: 3, req: 'weiterbildung' },
-      { n: 'Kurs Inklusionsfachkraft / Schulassistenz (mind. 6 Monate)', c: 3, req: 'weiterbildung', k: 'schulbegleitung schulbegleiter' },
-      { n: 'Weiterbildung Kita Assistenz (6 Monate)', c: 3, req: 'weiterbildung' },
-      { n: 'Kontaktstudium: Pädagogische Kompetenz in der Migrationsgesellschaft (9-monatige Weiterbildung Oldenburg)', c: 3, req: 'weiterbildung' }
-    ],
-    studium: [
-      'Soziale Arbeit / Sozialpädagogik', 'Heilpädagogik', 'Sonderpädagogik', 'Kindheitspädagogik',
-      'Kindheitswissenschaften', 'Frühkindliche inklusive Bildung (BiB)', 'Pädagogik', 'Rehabilitationspädagogik',
-      'Sozial- und Organisationspädagogik', 'Psychologie (Diplom / Master)',
-      'Psychologie Bachelor mit pädagogischem Schwerpunkt', 'Psychologie Bachelor ohne pädagogischen Schwerpunkt',
-      'Erziehungs- und/oder Bildungswissenschaften', 'Lehramt (2. Staatsexamen oder Masterabschluss)',
-      'Lehramt (Bachelorabschluss oder 1. Staatsexamen)', 'Grundschulpädagogik'
-    ].map(function (n) { return { n: n, c: 1, info: 'semester3' }; }),
-    erfahrung: [
-      { n: 'Berufserfahrung ohne Ausbildung (mind. 3 Jahre Schulassistenz)', c: 4, req: 'erfahrung' },
-      { n: 'Ehrenamtliche Tätigkeit (mind. 3 Jahre, ohne formale Ausbildung)', c: 3, req: 'kurs' }
-    ]
-  };
-
-  /* Steht so in der E-Mail an uns, deshalb immer auf Deutsch */
-  var GROUP_DE = {
-    hochschule: 'Hochschulabschluss', ausbildung: 'Berufsausbildung', weiterbildung: 'Weiterbildung',
-    studium: 'Laufendes Studium', erfahrung: 'Berufserfahrung'
-  };
-  var CAT_DE = {
-    1: 'Kategorie 1 – direkt qualifiziert', 2: 'Kategorie 2 – mit Berufserfahrung qualifiziert',
-    3: 'Kategorie 3 – Kurs oder Berufserfahrung nötig', 4: 'Kategorie 4 – Einzelfall'
-  };
-
-  /* ── Übersetzungen ───────────────────────────────── */
-  var PRIVACY = 'style="color:var(--teal-dark);text-decoration:underline;"';
+  /* ── Texte ───────────────────────────────────────── */
+  var LINK = 'style="color:var(--teal-dark);text-decoration:underline;"';
+  var MATRIX = 'https://www.hannover.de/content/download/1028876/file/2026-06-18_Fachkraftmatrix_Schulassistenz_RH+LHH.pdf';
   var T = {
     de: {
-      step1label: 'Schritt 1 von 3', step2label: 'Schritt 2 von 3', step3label: 'Schritt 3 von 3', step4label: 'Fast geschafft!',
-      phaseATitle: 'Was bringen Sie mit?',
-      phaseASubtitle: 'Tippen Sie auf das, was am besten passt. Viele wissen nicht, dass sie bereits qualifiziert sind.',
-      grpHochschule: 'Hochschulabschluss (Bachelor, Master oder Diplom)',
-      grpAusbildung: 'Berufsausbildung (staatlich anerkannt)',
-      grpWeiterbildung: 'Weiterbildung oder Kurs',
-      grpStudium: 'Ich studiere noch (ab 3. Semester)',
-      grpErfahrung: 'Nur Berufserfahrung (keine formale Ausbildung)',
-      btnWeiter: 'Weiter →', btnZurueck: '← Zurück', btnSubmit: 'Jetzt bewerben ✓', sending: 'Wird gesendet …',
-      phaseBSubtitle: 'Tippen Sie auf Ihren Abschluss, dann sehen Sie sofort, ob er anerkannt wird.',
+      teil1: 'Teil 1 von 3: Qualifikation', teil2: 'Teil 2 von 3: Arbeitszeit', teil3: 'Teil 3 von 3: Kontakt', ergebnisLabel: 'Ihr Ergebnis',
+      btnWeiter: 'Weiter →', btnZurueck: '← Zurück', btnBewerben: 'Jetzt bewerben →', btnSubmit: 'Bewerbung absenden ✓', sending: 'Wird gesendet …',
+      ja: 'Ja', nein: 'Nein', oder: 'oder', und: 'und',
+
+      wegTitle: 'Was bringen Sie mit?',
+      wegSub: 'Wenn mehreres passt, wählen Sie das mit dem stärksten Bezug zu Kindern, Pädagogik oder Pflege.',
+      wegA: 'Abgeschlossene Ausbildung', wegASub: 'z. B. Erzieher/in, Sozialassistenz, Pflege',
+      wegS: 'Abgeschlossenes Studium', wegSSub: 'Bachelor, Master, Diplom oder Staatsexamen',
+      wegW: 'Weiterbildung oder Kurs', wegWSub: 'z. B. Schulassistenz, Kindertagespflege',
+      wegAusland: 'Abschluss aus dem Ausland', wegAuslandSub: 'Studium oder Ausbildung',
+      wegOffen: 'Studium oder Ausbildung ohne Abschluss', wegOffenSub: 'noch dabei oder abgebrochen',
+      wegOhne: 'Anderer Beruf oder keine Ausbildung', wegOhneSub: 'z. B. Quereinstieg, Berufserfahrung, Ehrenamt',
+
+      liste: {
+        a: 'Welche Ausbildung haben Sie?', s: 'Was haben Sie studiert?', w: 'Welche Weiterbildung haben Sie?',
+        ausland: 'Was haben Sie gelernt oder studiert?', offen: 'Was studieren oder lernen Sie, oder was haben Sie begonnen?'
+      },
+      haeufig: 'Häufig gewählt', weitere: 'Alle weiteren von A bis Z', auch: 'Auch gefunden',
       searchPlaceholder: 'Suchen, z. B. Erzieherin', searchLabel: 'Abschluss suchen',
       noResults: 'Nichts gefunden. Das macht nichts, gehen Sie einfach unten weiter.',
       noneBtn: 'Nicht dabei oder unsicher? Trotzdem weiter →',
-      gt: {
-        hochschule: 'Welchen Hochschulabschluss haben Sie?', ausbildung: 'Welche Berufsausbildung haben Sie?',
-        weiterbildung: 'Welche Weiterbildung haben Sie?', studium: 'In welchem Studiengang studieren Sie?',
-        erfahrung: 'Was trifft auf Sie zu?'
+
+      frage: {
+        land: ['In welchem Land haben Sie den Abschluss gemacht?', 'Davon hängt ab, ob Sie in Deutschland eine Anerkennung brauchen.'],
+        anerkennung: ['Ist Ihr Abschluss in Deutschland anerkannt?', '', { ja: 'Ja, ich habe einen Bescheid', beantragt: 'Beantragt, aber noch nicht entschieden', nein: 'Nein oder weiß ich nicht' }],
+        deutsch: ['Wie gut sprechen Sie Deutsch?', 'Für die Arbeit in der Schule wird B2 verlangt.', { c1: 'Muttersprache oder C1 und besser', b2: 'B2', b1: 'B1 oder darunter', unsicher: 'Das weiß ich nicht genau' }],
+        semester: ['Wie weit sind Sie gekommen?', 'Es zählt, was Sie mit Leistungsnachweisen belegen können.', {
+          dabei: 'Ich bin noch dabei, bisher unter 6 Semestern (3 Jahren)', dabei6: 'Ich bin noch dabei, mindestens 6 Semester (3 Jahre)',
+          abbruch: 'Beendet nach weniger als 6 Semestern (3 Jahren)', abbruch6: 'Beendet nach mindestens 6 Semestern (3 Jahren)' }],
+        erfahrung: ['Wie viel Berufserfahrung haben Sie mit Kindern, Jugendlichen oder Familien?', 'Zählen Sie alles zusammen. Es zählt Arbeit ab einer halben Stelle. Praktika, FSJ, BFD und Au-pair zählen leider nicht.', {
+          keine: 'Noch keine', unter1: 'Unter 1 Jahr', ab1: '1 bis unter 2 Jahre', ab2: '2 bis unter 3 Jahre', ab3: '3 Jahre oder mehr' }],
+        schule: ['Waren davon mindestens 2 Jahre pädagogische Arbeit an einer Schule?', 'Auch hier zählt Arbeit ab einer halben Stelle.', { ja: 1, nein: 1 }],
+        kurs: ['Haben Sie den großen Qualifizierungskurs zur Schulassistenz gemacht?', 'Gemeint ist der von der Region Hannover anerkannte Kurs mit mindestens 1.100 Unterrichtsstunden und zweimal 6 Wochen Praxis.', { ja: 'Ja, abgeschlossen', laeuft: 'Ich mache ihn gerade', nein: 'Nein' }],
+        ehrenamt: ['Waren Sie mindestens 3 Jahre ehrenamtlich mit Kindern, Jugendlichen oder Familien tätig?', 'Etwa im Umfang einer halben Stelle und mit Nachweis.', { ja: 1, nein: 1 }],
+        schulassistenz: ['Haben Sie mindestens 3 Jahre in der Schulbegleitung oder Schulassistenz gearbeitet?', 'Es zählt Arbeit ab einer halben Stelle.', { ja: 1, nein: 1 }],
+        fortbildung: ['Haben Sie passende Fortbildungen von zusammen mindestens 6 Tagen (48 Stunden)?', '', { ja: 1, nein: 1 }]
       },
-      cat: {
-        1: '✅ Direkt qualifiziert', 2: '✅ Qualifiziert mit 1 Jahr Berufserfahrung',
-        3: '⚡ Qualifizierbar mit Kurs oder Berufserfahrung', 4: 'ℹ️ Einzelfallentscheidung'
+      landWaehlen: 'Bitte wählen', bis2022: 'Abschluss bis 2022', nach2022: 'Abschluss nach 2022',
+
+      titel: {
+        erfuellt: 'Sie erfüllen die Voraussetzungen!', teilweise: 'Sie erfüllen die Voraussetzungen, mit einer Einschränkung',
+        fehlt: 'Eine Voraussetzung fehlt noch', fehltMehr: 'Einige Voraussetzungen fehlen noch',
+        einzelfall: 'Sie haben gute Chancen, das wird im Einzelfall entschieden', pruefen: 'Das prüfen wir persönlich für Sie'
       },
-      res: {
-        1: ['✅ Sie sind direkt qualifiziert!', 'Ihr Abschluss wird ohne weitere Voraussetzungen anerkannt. Wir freuen uns auf Ihre Bewerbung!', ''],
-        2: ['✅ Mit etwas Erfahrung sind Sie qualifiziert!', 'Sie brauchen dafür: ', 'Noch keine Erfahrung? Dann geht es auch über einen Qualifizierungskurs. Bewerben Sie sich gern trotzdem.'],
-        3: ['⚡ Sie können sich qualifizieren', 'Zusätzlich erforderlich: ', 'Bewerben Sie sich gern trotzdem, wir prüfen Ihre Situation persönlich.'],
-        4: ['ℹ️ Das prüfen wir im Einzelfall', 'Voraussetzungen: ', 'Bitte bewerben Sie sich, wir prüfen Ihre Qualifikation individuell.']
+      durch: {
+        abschluss: 'Ihr Abschluss wird ohne weitere Voraussetzungen für die qualifizierte Schulbegleitung anerkannt.',
+        erfahrung: 'Ihr Abschluss zählt zusammen mit Ihrer Berufserfahrung für die qualifizierte Schulbegleitung.',
+        erfahrungOffen: 'Ihre Leistungsnachweise zählen zusammen mit Ihrer Berufserfahrung für die qualifizierte Schulbegleitung.',
+        kurs: 'Ihr Abschluss zählt zusammen mit dem Qualifizierungskurs für die qualifizierte Schulbegleitung.',
+        kursOffen: 'Ihre Leistungsnachweise zählen zusammen mit dem Qualifizierungskurs für die qualifizierte Schulbegleitung.',
+        kursErfahrung: 'Der Qualifizierungskurs und Ihre Berufserfahrung reichen für die qualifizierte Schulbegleitung aus.',
+        kursEhrenamt: 'Der Qualifizierungskurs und Ihr Ehrenamt reichen für die qualifizierte Schulbegleitung aus.'
       },
-      needPrefix: 'Voraussetzung: ',
-      noInternship: 'Praktika, FSJ, BFD und Au-pair zählen nicht als Berufserfahrung.',
+      grenze: {
+        sgb9: 'Ihr Abschluss gilt für die Begleitung nach SGB IX, also für Kinder mit geistiger oder körperlicher Behinderung. Für alle anderen Kinder brauchen Sie zusätzlich 2 Jahre Berufserfahrung oder den Qualifizierungskurs.',
+        koerper: 'Im Moment können Sie Kinder begleiten, die ausschließlich eine körperliche Behinderung haben. Für alle anderen Kinder brauchen Sie insgesamt 2 Jahre Berufserfahrung oder den Qualifizierungskurs.',
+        koerperMed: 'Im Moment können Sie Kinder begleiten, die ausschließlich eine körperliche Behinderung haben und in der Schule medizinisch versorgt werden müssen. Für alle anderen Kinder brauchen Sie insgesamt 2 Jahre Berufserfahrung oder den Qualifizierungskurs.'
+      },
+      grenzeTitel: 'Wen Sie begleiten können',
+      einzelfall: 'Ohne pädagogische Ausbildung entscheidet das zuständige Fachteam. Ihre Erfahrung in der Schulassistenz und Ihre Fortbildungen erfüllen die Bedingungen dafür.',
+      pruefen: 'Mit diesen Angaben können wir Ihren Abschluss nicht automatisch einordnen. Bewerben Sie sich gern trotzdem, wir sehen uns Ihre Unterlagen an und melden uns.',
+      fehltText: 'Für die Anerkennung als qualifizierte Schulbegleitung brauchen Sie noch etwas. Bewerben Sie sich gern trotzdem, wir besprechen mit Ihnen, was möglich ist.',
+      fehltTitel: 'Das fehlt noch',
+      hinweis: {
+        pflegeAb1: 'Schon mit 1 Jahr Berufserfahrung können Sie Kinder begleiten, die ausschließlich eine körperliche Behinderung haben.',
+        abschlussDirekt: 'Gut zu wissen: Sobald Sie Ihren Abschluss haben, erfüllen Sie die Voraussetzungen ganz ohne Kurs oder Berufserfahrung.',
+        abschlussSpaeter: 'Gut zu wissen: Sobald Sie Ihren Abschluss haben, wird es leichter. Dann genügt in der Regel 1 Jahr Berufserfahrung.'
+      },
+      fehlt: {
+        kurs: 'der Qualifizierungskurs zur Schulassistenz (mind. 1.100 Stunden)', kursFertig: 'der Abschluss Ihres laufenden Qualifizierungskurses',
+        erfahrung1: 'insgesamt 1 Jahr Berufserfahrung mit Kindern, Jugendlichen oder Familien', erfahrung2: 'insgesamt 2 Jahre Berufserfahrung mit Kindern, Jugendlichen oder Familien',
+        erfahrung3: 'insgesamt 3 Jahre Berufserfahrung mit Kindern, Jugendlichen oder Familien', schule2: '2 Jahre pädagogische Arbeit an einer Schule',
+        ehrenamt3: '3 Jahre Ehrenamt mit Kindern, Jugendlichen oder Familien (etwa eine halbe Stelle)', fortbildung48: '48 Stunden passende Fortbildung, danach entscheidet das Fachteam im Einzelfall',
+        anerkennung: 'die Anerkennung Ihres Abschlusses in Deutschland', anerkennungUnd1: 'die Anerkennung Ihres Abschlusses in Deutschland und 1 Jahr Berufserfahrung',
+        b2: 'Deutschkenntnisse auf B2-Niveau', b2Nachweis: 'ein Nachweis, dass Ihr Deutsch dem Niveau B2 entspricht'
+      },
+      nachweisTitel: 'Halten Sie dafür bereit (jetzt noch nichts hochladen):',
+      nachweis: {
+        zeugnis: 'Abschlusszeugnis oder Urkunde', zeugnisAusland: 'Abschlusszeugnis, möglichst mit Übersetzung', bescheid: 'Anerkennungsbescheid', leistungen: 'Leistungsnachweise',
+        arbeitszeugnis: 'Arbeitszeugnisse mit Dauer und Stunden', kurszertifikat: 'Kurszertifikat', ehrenamt: 'Nachweis über das Ehrenamt', fortbildung: 'Fortbildungsnachweise',
+        sprache: 'Sprachzertifikat, falls Deutsch nicht Ihre Muttersprache ist'
+      },
+      grundlage: 'Unverbindliche Ersteinschätzung nach Ihren Angaben. Grundlage ist die <a href="' + MATRIX + '" target="_blank" rel="noopener" ' + LINK + '>Fachkraftmatrix Schulassistenz</a> von Region und Landeshauptstadt Hannover, Stand {stand}. Über Ihre Bewerbung entscheidet immer ein Mensch.',
+      fakt: { abschluss: 'Abschluss', land: 'Land', anerkennung: 'Anerkennung', deutsch: 'Deutsch', semester: 'Stand', erfahrung: 'Berufserfahrung', schule: '2 Jahre an einer Schule', kurs: 'Qualifizierungskurs', ehrenamt: '3 Jahre Ehrenamt', schulassistenz: '3 Jahre Schulassistenz', fortbildung: '48 Stunden Fortbildung' },
+      ohneAbschluss: 'nicht in der Liste', ohneWeg: 'anderer Beruf oder keine Ausbildung',
+
       step2title: 'Wie viele Stunden pro Woche wären Sie verfügbar?',
-      step2opt1: 'Bis zu 20 Stunden – Teilzeit', step2opt2: '20–30 Stunden – flexible Teilzeit',
-      step2opt3: '30+ Stunden – Vollzeit oder nahezu Vollzeit',
+      step2opt1: 'Bis zu 20 Stunden – Teilzeit', step2opt2: '20–30 Stunden – flexible Teilzeit', step2opt3: '30+ Stunden – Vollzeit oder nahezu Vollzeit',
       step3title: 'Wann könnten Sie frühestens beginnen?',
       step3opt1: 'Ab sofort oder kurzfristig', step3opt2: 'Im nächsten Monat', step3opt3: 'Noch offen – gerne besprechen',
+
       step4title: 'Wie erreichen wir Sie? Wir melden uns innerhalb von 24 Stunden.',
       labelName: 'Ihr Name *', labelPhone: 'Telefon', labelEmail: 'E-Mail-Adresse',
-      reachHint: 'Telefon oder E-Mail genügt. Gern auch beides.',
-      reachError: 'Bitte geben Sie eine Telefonnummer oder eine E-Mail-Adresse an.',
-      labelMessage: 'Kurze Nachricht (optional)', placeholderMessage: 'z. B. Ihr Abschluss, Erfahrungen, Fragen …',
-      privacyText: 'Ich habe die <a href="datenschutz.html" target="_blank" ' + PRIVACY + '>Datenschutzerklärung</a> gelesen und stimme der Verarbeitung meiner Daten zur Kontaktaufnahme zu.',
-      summaryLabel: 'Ihre Angaben:', summaryStart: 'Start:', summaryNone: 'Abschluss besprechen wir gemeinsam',
-      hours: {}, start: {},
-      errorText: 'Die Bewerbung konnte leider nicht gesendet werden. Ihre Angaben sind noch da. Bitte versuchen Sie es erneut oder <a href="#" id="applyMail" ' + PRIVACY + '>senden Sie sie per E-Mail</a>.',
-      doneTitle: 'Ihre Bewerbung ist da!',
-      doneText: 'Vielen Dank, {name}! Wir melden uns innerhalb von 24 Stunden persönlich bei Ihnen.',
+      reachHint: 'Telefon oder E-Mail genügt. Gern auch beides.', reachError: 'Bitte geben Sie eine Telefonnummer oder eine E-Mail-Adresse an.',
+      labelBeruf: 'Was haben Sie gelernt oder zuletzt gearbeitet? (optional)',
+      labelOrt: 'PLZ oder Wohnort (optional)', ortHint: 'Hilft uns, eine Schule in Ihrer Nähe zu finden.',
+      labelMessage: 'Kurze Nachricht (optional)', placeholderMessage: 'z. B. Erfahrungen, Wünsche, Fragen …',
+      privacyText: 'Ich habe die <a href="datenschutz.html" target="_blank" ' + LINK + '>Datenschutzerklärung</a> gelesen und stimme der Verarbeitung meiner Daten zur Kontaktaufnahme zu.',
+      summaryLabel: 'Ihre Angaben:', summaryStart: 'Start:', stunden: {}, start: {},
+      errorText: 'Die Bewerbung konnte leider nicht gesendet werden. Ihre Angaben sind noch da. Bitte versuchen Sie es erneut oder <a href="#" id="applyMail" ' + LINK + '>senden Sie sie per E-Mail</a>.',
+      doneTitle: 'Ihre Bewerbung ist da!', doneText: 'Vielen Dank, {name}! Wir melden uns innerhalb von 24 Stunden persönlich bei Ihnen.',
       doneCv: 'Lebenslauf oder Zeugnis schon zur Hand? Das ist kein Muss, aber Sie können es uns gern per E-Mail schicken:'
     },
     en: {
-      step1label: 'Step 1 of 3', step2label: 'Step 2 of 3', step3label: 'Step 3 of 3', step4label: 'Almost done!',
-      phaseATitle: 'What do you bring?',
-      phaseASubtitle: 'Tap what fits best. Many people don’t know they already qualify.',
-      grpHochschule: 'University degree (Bachelor’s, Master’s or Diploma)',
-      grpAusbildung: 'Vocational training (state-recognised)',
-      grpWeiterbildung: 'Further education or course',
-      grpStudium: 'I’m still studying (from 3rd semester onwards)',
-      grpErfahrung: 'Work experience only (no formal qualification)',
-      btnWeiter: 'Next →', btnZurueck: '← Back', btnSubmit: 'Apply now ✓', sending: 'Sending …',
-      phaseBSubtitle: 'Tap your qualification to see right away whether it is recognised. The names are official German titles.',
-      searchPlaceholder: 'Search, e.g. Erzieher', searchLabel: 'Search qualification',
+      teil1: 'Part 1 of 3: Qualification', teil2: 'Part 2 of 3: Working hours', teil3: 'Part 3 of 3: Contact', ergebnisLabel: 'Your result',
+      btnWeiter: 'Next →', btnZurueck: '← Back', btnBewerben: 'Apply now →', btnSubmit: 'Send application ✓', sending: 'Sending …',
+      ja: 'Yes', nein: 'No', oder: 'or', und: 'and',
+
+      wegTitle: 'What do you bring?',
+      wegSub: 'If several apply, choose the one most closely related to children, education or care.',
+      wegA: 'Completed vocational training', wegASub: 'e.g. childcare, social care, nursing',
+      wegS: 'Completed university degree', wegSSub: 'Bachelor’s, Master’s, Diploma or state examination',
+      wegW: 'Further training or course', wegWSub: 'e.g. school assistance, childminding',
+      wegAusland: 'Qualification from abroad', wegAuslandSub: 'University degree or vocational training',
+      wegOffen: 'Studies or training without a degree', wegOffenSub: 'still in progress or discontinued',
+      wegOhne: 'Another profession or no training', wegOhneSub: 'e.g. career changers, work experience, volunteering',
+
+      liste: {
+        a: 'Which vocational training do you have?', s: 'What did you study?', w: 'Which further training do you have?',
+        ausland: 'What did you train for or study?', offen: 'What are you studying or learning, or what did you start?'
+      },
+      haeufig: 'Most common', weitere: 'All others from A to Z', auch: 'Also found',
+      searchPlaceholder: 'Search, e.g. nurse', searchLabel: 'Search qualification',
       noResults: 'Nothing found. That’s fine, just continue below.',
       noneBtn: 'Not listed or not sure? Continue anyway →',
-      gt: {
-        hochschule: 'Which university degree do you have?', ausbildung: 'Which vocational training do you have?',
-        weiterbildung: 'Which further education do you have?', studium: 'Which degree programme are you studying?',
-        erfahrung: 'Which applies to you?'
+
+      frage: {
+        land: ['In which country did you get this qualification?', 'This decides whether you need recognition in Germany.'],
+        anerkennung: ['Is your qualification recognised in Germany?', '', { ja: 'Yes, I have an official decision', beantragt: 'Applied for, not decided yet', nein: 'No, or I don’t know' }],
+        deutsch: ['How well do you speak German?', 'Working at a school requires level B2.', { c1: 'Native speaker, or C1 and above', b2: 'B2', b1: 'B1 or below', unsicher: 'I’m not sure' }],
+        semester: ['How far did you get?', 'What counts is what you can prove with academic or training records.', {
+          dabei: 'Still in progress, less than 6 semesters (3 years) so far', dabei6: 'Still in progress, at least 6 semesters (3 years)',
+          abbruch: 'Ended after less than 6 semesters (3 years)', abbruch6: 'Ended after at least 6 semesters (3 years)' }],
+        erfahrung: ['How much professional experience do you have with children, young people or families?', 'Add everything up. Jobs of at least half of full-time hours count. Internships, voluntary service years (FSJ, BFD) and au pair work do not count.', {
+          keine: 'None yet', unter1: 'Less than 1 year', ab1: '1 to under 2 years', ab2: '2 to under 3 years', ab3: '3 years or more' }],
+        schule: ['Were at least 2 of those years educational work at a school?', 'Again, jobs of at least half of full-time hours count.', { ja: 1, nein: 1 }],
+        kurs: ['Have you done the full qualification course for school assistance?', 'This is the course recognised by Region Hannover with at least 1,100 teaching hours and two 6-week placements.', { ja: 'Yes, completed', laeuft: 'I’m doing it now', nein: 'No' }],
+        ehrenamt: ['Have you volunteered with children, young people or families for at least 3 years?', 'For roughly half of full-time hours, and with proof.', { ja: 1, nein: 1 }],
+        schulassistenz: ['Have you worked in school assistance for at least 3 years?', 'Jobs of at least half of full-time hours count.', { ja: 1, nein: 1 }],
+        fortbildung: ['Have you completed relevant training of at least 6 days (48 hours) in total?', '', { ja: 1, nein: 1 }]
       },
-      cat: {
-        1: '✅ Directly qualified', 2: '✅ Qualified with 1 year of experience',
-        3: '⚡ Can qualify with a course or experience', 4: 'ℹ️ Individual decision'
+      landWaehlen: 'Please choose', bis2022: 'completed by 2022', nach2022: 'completed after 2022',
+
+      titel: {
+        erfuellt: 'You meet the requirements!', teilweise: 'You meet the requirements, with one restriction',
+        fehlt: 'One requirement is still missing', fehltMehr: 'Some requirements are still missing',
+        einzelfall: 'You have a good chance, this is decided individually', pruefen: 'We’ll check this personally for you'
       },
-      res: {
-        1: ['✅ You are directly qualified!', 'Your qualification is recognised without any further requirements. We look forward to your application!', ''],
-        2: ['✅ With some experience you are qualified!', 'You need: ', 'No experience yet? A qualification course is another way in. Please apply anyway.'],
-        3: ['⚡ You can become qualified', 'Additionally required: ', 'Please apply anyway, we will look at your situation personally.'],
-        4: ['ℹ️ We check this individually', 'Requirements: ', 'Please apply, we will assess your qualification individually.']
+      durch: {
+        abschluss: 'Your qualification is recognised for qualified school assistance without any further requirements.',
+        erfahrung: 'Your qualification together with your professional experience counts for qualified school assistance.',
+        erfahrungOffen: 'Your academic or training records together with your professional experience count for qualified school assistance.',
+        kurs: 'Your qualification together with the qualification course counts for qualified school assistance.',
+        kursOffen: 'Your academic or training records together with the qualification course count for qualified school assistance.',
+        kursErfahrung: 'The qualification course and your professional experience are sufficient for qualified school assistance.',
+        kursEhrenamt: 'The qualification course and your volunteering are sufficient for qualified school assistance.'
       },
-      needPrefix: 'Requirement: ',
-      noInternship: 'Internships, voluntary service years (FSJ, BFD) and au pair work do not count as professional experience.',
+      grenze: {
+        sgb9: 'Your qualification is valid for assistance under SGB IX, meaning children with an intellectual or physical disability. For all other children you also need 2 years of professional experience or the qualification course.',
+        koerper: 'At the moment you can assist children who have a physical disability only. For all other children you need a total of 2 years of professional experience or the qualification course.',
+        koerperMed: 'At the moment you can assist children who have a physical disability only and need medical care at school. For all other children you need a total of 2 years of professional experience or the qualification course.'
+      },
+      grenzeTitel: 'Who you can assist',
+      einzelfall: 'Without an educational qualification, the responsible specialist team decides. Your experience in school assistance and your training meet the conditions for this.',
+      pruefen: 'We can’t classify your qualification automatically from these details. Please apply anyway, we will look at your documents and get back to you.',
+      fehltText: 'To be recognised for qualified school assistance you still need something. Please apply anyway, we’ll talk with you about what is possible.',
+      fehltTitel: 'Still missing',
+      hinweis: {
+        pflegeAb1: 'With just 1 year of professional experience you can already assist children who have a physical disability only.',
+        abschlussDirekt: 'Good to know: once you have your degree or certificate, you meet the requirements without a course or professional experience.',
+        abschlussSpaeter: 'Good to know: once you have your degree or certificate, it gets easier. Then 1 year of professional experience is usually enough.'
+      },
+      fehlt: {
+        kurs: 'the qualification course for school assistance (at least 1,100 hours)', kursFertig: 'completion of your current qualification course',
+        erfahrung1: 'a total of 1 year of professional experience with children, young people or families', erfahrung2: 'a total of 2 years of professional experience with children, young people or families',
+        erfahrung3: 'a total of 3 years of professional experience with children, young people or families', schule2: '2 years of educational work at a school',
+        ehrenamt3: '3 years of volunteering with children, young people or families (roughly half of full-time hours)', fortbildung48: '48 hours of relevant training, then the specialist team decides individually',
+        anerkennung: 'recognition of your qualification in Germany', anerkennungUnd1: 'recognition of your qualification in Germany and 1 year of professional experience',
+        b2: 'German skills at B2 level', b2Nachweis: 'proof that your German is at B2 level'
+      },
+      nachweisTitel: 'Please have these ready (no upload needed now):',
+      nachweis: {
+        zeugnis: 'Certificate of your qualification', zeugnisAusland: 'Certificate of your qualification, ideally with a translation', bescheid: 'Recognition decision', leistungen: 'Academic or training records',
+        arbeitszeugnis: 'Employment references stating duration and hours', kurszertifikat: 'Course certificate', ehrenamt: 'Proof of volunteering', fortbildung: 'Training certificates',
+        sprache: 'Language certificate if German is not your native language'
+      },
+      grundlage: 'Non-binding first assessment based on your answers. It follows the official <a href="' + MATRIX + '" target="_blank" rel="noopener" ' + LINK + '>qualification matrix</a> (in German) of Region Hannover and the City of Hannover, as of {stand}. Your application is always decided by a person.',
+      fakt: { abschluss: 'Qualification', land: 'Country', anerkennung: 'Recognition', deutsch: 'German', semester: 'Progress', erfahrung: 'Experience', schule: '2 years at a school', kurs: 'Qualification course', ehrenamt: '3 years of volunteering', schulassistenz: '3 years of school assistance', fortbildung: '48 hours of training' },
+      ohneAbschluss: 'not in the list', ohneWeg: 'another profession or no training',
+
       step2title: 'How many hours per week would you be available?',
-      step2opt1: 'Up to 20 hours – part-time', step2opt2: '20–30 hours – flexible part-time',
-      step2opt3: '30+ hours – full-time or near full-time',
+      step2opt1: 'Up to 20 hours – part-time', step2opt2: '20–30 hours – flexible part-time', step2opt3: '30+ hours – full-time or near full-time',
       step3title: 'When could you start at the earliest?',
       step3opt1: 'Immediately or at short notice', step3opt2: 'Next month', step3opt3: 'Still open – happy to discuss',
+
       step4title: 'How can we reach you? We’ll get back to you within 24 hours.',
       labelName: 'Your name *', labelPhone: 'Phone', labelEmail: 'Email address',
-      reachHint: 'Phone or email is enough. Both is fine too.',
-      reachError: 'Please enter a phone number or an email address.',
-      labelMessage: 'Short message (optional)', placeholderMessage: 'e.g. your degree, experience, questions …',
-      privacyText: 'I have read the <a href="datenschutz.html" target="_blank" ' + PRIVACY + '>privacy policy</a> and consent to the processing of my data for contact purposes.',
-      summaryLabel: 'Your details:', summaryStart: 'Start:', summaryNone: 'we’ll discuss your qualification together',
-      hours: { 'bis 20 Stunden': 'up to 20 hours', '20–30 Stunden': '20–30 hours', 'ab 30 Stunden': '30+ hours' },
+      reachHint: 'Phone or email is enough. Both is fine too.', reachError: 'Please enter a phone number or an email address.',
+      labelBeruf: 'What did you train for, or what was your last job? (optional)',
+      labelOrt: 'Postcode or town (optional)', ortHint: 'Helps us find a school near you.',
+      labelMessage: 'Short message (optional)', placeholderMessage: 'e.g. experience, wishes, questions …',
+      privacyText: 'I have read the <a href="datenschutz.html" target="_blank" ' + LINK + '>privacy policy</a> and consent to the processing of my data for contact purposes.',
+      summaryLabel: 'Your details:', summaryStart: 'Start:',
+      stunden: { 'bis 20 Stunden': 'up to 20 hours', '20–30 Stunden': '20–30 hours', 'ab 30 Stunden': '30+ hours' },
       start: { 'sofort': 'immediately or at short notice', 'nächsten Monat': 'next month', 'flexibel': 'still open' },
-      errorText: 'Your application could not be sent. Your details are still here. Please try again or <a href="#" id="applyMail" ' + PRIVACY + '>send them by email</a>.',
-      doneTitle: 'We’ve received your application!',
-      doneText: 'Thank you, {name}! We will personally get back to you within 24 hours.',
+      errorText: 'Your application could not be sent. Your details are still here. Please try again or <a href="#" id="applyMail" ' + LINK + '>send them by email</a>.',
+      doneTitle: 'We’ve received your application!', doneText: 'Thank you, {name}! We will personally get back to you within 24 hours.',
       doneCv: 'Do you have a CV or certificate at hand? It’s not required, but you’re welcome to email it to us:'
     }
+  };
+
+  /* Zusammenfassung für uns in der E-Mail, immer auf Deutsch */
+  var MAIL_DE = {
+    status: {
+      erfuellt: ['🟢', 'Voraussetzungen erfüllt', 'erfüllt'], teilweise: ['🟡', 'Erfüllt, aber nur eingeschränkt einsetzbar', 'eingeschränkt'],
+      fehlt: ['🟠', 'Es fehlt noch etwas', 'etwas fehlt'], einzelfall: ['🔵', 'Einzelfall, mit dem Fachteam abstimmen', 'Einzelfall'],
+      pruefen: ['⚪', 'Bitte von Hand prüfen', 'bitte prüfen']
+    },
+    fehlt: {
+      kurs: 'Qualifizierungskurs', kursFertig: 'Abschluss des laufenden Qualifizierungskurses', erfahrung1: '1 Jahr Berufserfahrung', erfahrung2: '2 Jahre Berufserfahrung',
+      erfahrung3: '3 Jahre Berufserfahrung', schule2: '2 Jahre pädagogische Arbeit an einer Schule', ehrenamt3: '3 Jahre Ehrenamt', fortbildung48: '48 Stunden Fortbildung (dann Einzelfall)',
+      anerkennung: 'Anerkennung in Deutschland', anerkennungUnd1: 'Anerkennung in Deutschland und 1 Jahr Berufserfahrung', b2: 'Deutsch B2', b2Nachweis: 'Nachweis Deutsch B2'
+    },
+    einsatz: {
+      ohne: 'SGB VIII und SGB IX', sgb9: 'nur SGB IX',
+      koerper: 'nur SGB IX, junge Menschen mit ausschließlich körperlicher Behinderung',
+      koerperMed: 'nur SGB IX, junge Menschen mit ausschließlich körperlicher Behinderung, wenn ein medizinischer Einsatz nötig ist (Ausnahmeregelung)'
+    },
+    weg: { a: 'Ausbildung', s: 'Studium', w: 'Weiterbildung', ausland: 'ausländischer Abschluss', offen: 'ohne Abschluss', ohne: '' }
   };
 
   /* ── Zustand ─────────────────────────────────────── */
   var MAIL = 'info@bh-schulbegleitung-hannover.de';
   var lang = 'de';
-  var group = null, qual = null, noneText = null;   /* noneText: Abschluss steht nicht in der Liste */
-  var answers = { hours: null, start: null };
-  var ORDER = ['qualPhaseA', 'qualPhaseB', 'qStep2', 'qStep3', 'qStep4', 'qDone'];
-  var PROGRESS = [15, 35, 55, 75, 92, 100];
-  var current = 'qualPhaseA';
+  var check = { weg: null, abschluss: null, a: {}, deutschFragen: false };
+  var gesucht = '';                        /* Suchtext, wenn der Abschluss nicht in der Liste steht */
+  var zeit = { stunden: null, start: null };
+  var schritt = 'qWeg', frage = null;
+  var SCHRITTE = ['qWeg', 'qListe', 'qFrage', 'qErgebnis', 'qStunden', 'qStart', 'qKontakt', 'qDone'];
+  var FORTSCHRITT = { qWeg: 8, qListe: 18, qFrage: 24, qErgebnis: 58, qStunden: 68, qStart: 80, qKontakt: 92, qDone: 100 };
   var wrapper = document.querySelector('.quiz-wrapper');
 
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
   /* Lage auf der Seite, unabhängig von laufenden Einblend-Animationen */
-  function pageTop(el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; }
+  function pageTop(n) { var y = 0; while (n) { y += n.offsetTop; n = n.offsetParent; } return y; }
 
   /* ── Schritte ────────────────────────────────────── */
-  function go(id) {
-    current = id;
-    ORDER.forEach(function (s) { $(s).hidden = s !== id; });
-    $('progressBar').style.width = PROGRESS[ORDER.indexOf(id)] + '%';
-    updateNext();
-    if (id === 'qStep4') buildSummary();
+  function zeige(id) {
+    schritt = id;
+    if (id === 'qFrage') baueFrage();
+    if (id === 'qErgebnis') baueErgebnis();
+    if (id === 'qKontakt') baueKontakt();
+    SCHRITTE.forEach(function (s) { $(s).hidden = s !== id; });
+    var p = FORTSCHRITT[id];
+    if (id === 'qFrage') p += 5 * Q.fragen(check).indexOf(frage);
+    $('progressBar').style.width = p + '%';
+    zeigeWeiter();
     /* Neuer Schritt beginnt immer oben im Bild, sonst steht man nach einem langen Schritt im nächsten Abschnitt */
     var y = pageTop(wrapper) - 88;   /* 88px Platz für die Navigation */
     if (window.scrollY > y + 18 || window.scrollY < y - window.innerHeight * .35) window.scrollTo(0, y);
@@ -301,141 +283,306 @@
     if (title) title.focus({ preventScroll: true });
   }
 
-  function updateNext() {
-    $('nextQual').hidden = !qual;
-    $('nextHours').hidden = !answers.hours;
-    $('nextStart').hidden = !answers.start;
+  /* „Weiter“ gibt es nur, wenn der Schritt schon beantwortet ist (nach „Zurück“) */
+  function zeigeWeiter() {
+    var fertig = {
+      qListe: !!check.abschluss, qFrage: check.a[frage] !== undefined, qErgebnis: true,
+      qStunden: !!zeit.stunden, qStart: !!zeit.start
+    }[schritt];
+    var b = $(schritt).querySelector('[data-next]');
+    if (b) b.hidden = !fertig;
   }
 
-  function markSelected(btn) {
+  function zeigeFrage(id) { frage = id; zeige('qFrage'); }
+
+  function weiter() {
+    if (schritt === 'qListe') return zeigeFrage(Q.fragen(check)[0]);
+    if (schritt === 'qFrage') {
+      var liste = Q.fragen(check), naechste = liste[liste.indexOf(frage) + 1];
+      return naechste ? zeigeFrage(naechste) : zeige('qErgebnis');
+    }
+    zeige({ qErgebnis: 'qStunden', qStunden: 'qStart', qStart: 'qKontakt' }[schritt]);
+  }
+
+  function zurueck() {
+    var liste = Q.fragen(check), i = liste.indexOf(frage);
+    if (schritt === 'qFrage' && i > 0) return zeigeFrage(liste[i - 1]);
+    if (schritt === 'qFrage') return zeige(check.weg === 'ohne' ? 'qWeg' : 'qListe');
+    if (schritt === 'qErgebnis') return zeigeFrage(liste[liste.length - 1]);
+    zeige({ qListe: 'qWeg', qStunden: 'qErgebnis', qStart: 'qStunden', qKontakt: 'qStart' }[schritt]);
+  }
+
+  function markiere(btn) {
     btn.parentNode.querySelectorAll('.selected').forEach(function (o) { o.classList.remove('selected'); o.setAttribute('aria-pressed', 'false'); });
     btn.classList.add('selected');
     btn.setAttribute('aria-pressed', 'true');
   }
 
   /* Antippen wählt aus und geht nach einem kurzen Moment weiter */
-  var advancing = false;
-  function pickAndGo(btn, next) {
-    if (advancing) return;
-    advancing = true;
-    markSelected(btn);
-    setTimeout(function () { advancing = false; go(next); }, 260);
+  var unterwegs = false;
+  function waehle(btn, setzen, dann) {
+    if (unterwegs) return;
+    unterwegs = true;
+    setzen();
+    markiere(btn);
+    setTimeout(function () { unterwegs = false; (dann || weiter)(); }, 260);
   }
 
   /* ── Abschluss-Liste mit Suche ───────────────────── */
   function norm(s) {
     return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss')
-      .replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u').replace(/[^a-z0-9]+/g, '');
+      .replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u').replace(/[^a-z0-9 ]+/g, ' ').trim();
   }
   /* Weibliche und männliche Endungen gleich behandeln: „Erzieherin“ findet „Erzieher/in“ */
-  function stem(s) { return s.length > 6 ? s.replace(/(innen|in|e)$/, '') : s; }
+  function stamm(s) { return s.length > 6 ? s.replace(/(innen|in|en|e)$/, '') : s; }
+  var FUELLWORT = /^(staatlich|staatl|anerkannte?r?|geprufte?r?|gelernte?r?|examinierte?r?|und|oder|der|die|das|als|in|im|ich|bin|fur|mit|the|of|and|a)$/;
 
-  function renderList() {
-    var t = T[lang], q = stem(norm($('qualSearch').value));
-    var list = $('qualList'), lastCat = null;
-    list.textContent = '';
-    QUALS[group].forEach(function (item) {
-      if (q && norm(item.n).indexOf(q) < 0 && !(item.k || '').split(' ').some(function (k) { return k && norm(k).indexOf(q) >= 0; })) return;
-      if (item.c !== lastCat) {
-        lastCat = item.c;
-        var hd = document.createElement('p');
-        hd.className = 'qual-section-hd';
-        hd.textContent = t.cat[item.c];
-        list.appendChild(hd);
-      }
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'qual-item' + (item === qual ? ' selected' : '');
-      b.setAttribute('aria-pressed', item === qual ? 'true' : 'false');
-      b.textContent = item.n;
-      b.addEventListener('click', function () { selectQual(item, b); });
-      list.appendChild(b);
+  Q.ABSCHLUESSE.forEach(function (q) {
+    var text = norm(q.n + ' ' + (q.k || '') + ' ' + q.e);
+    q.worte = text.split(' ').map(stamm);
+    q.suche = text.replace(/ /g, '');
+  });
+
+  function passt(q, woerter) { return woerter.every(function (w) { return q.suche.indexOf(w) >= 0; }); }
+  /* Ganze Wörter vor Wortteilen: „nurse“ zeigt zuerst die Pflege, nicht „nursery assistant“ */
+  function genau(q, woerter) { return woerter.every(function (w) { return q.worte.indexOf(w) >= 0; }) ? 0 : 1; }
+
+  function auswahl() {
+    return Q.ABSCHLUESSE.filter(function (q) {
+      if (check.weg === 'ausland') return q.g !== 'w';
+      if (check.weg === 'offen') return Q.istKat12(q.r);
+      return q.g.indexOf(check.weg) >= 0;
     });
-    if (lastCat === null) {
-      var p = document.createElement('p');
-      p.className = 'qual-no-results';
-      p.textContent = t.noResults;
-      list.appendChild(p);
-    }
   }
 
-  function openGroup(grp) {
-    if (group !== grp) { qual = null; noneText = null; $('qualSearch').value = ''; }
-    group = grp;
-    $('qualPhaseBTitle').textContent = T[lang].gt[grp];
-    $('qualSearch').parentNode.hidden = QUALS[grp].length < 10;
-    renderList();
-    renderResult();
+  function baueListe() {
+    var t = T[lang], list = $('qualList');
+    var woerter = norm($('qualSearch').value).split(' ').filter(function (w) { return w && !FUELLWORT.test(w); }).map(stamm);
+    var liste = auswahl(), treffer = liste.filter(function (q) { return passt(q, woerter); }), auch = [];
+    function kopf(text) { list.appendChild(el('p', 'qual-section-hd', text)); }
+    function eintrag(q) {
+      var b = el('button', 'qual-item' + (q === check.abschluss ? ' selected' : ''));
+      var text = el('span', '', q.n);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', q === check.abschluss ? 'true' : 'false');
+      if (lang === 'en') text.appendChild(el('small', '', q.e));
+      b.appendChild(text);
+      b.addEventListener('click', function () {
+        waehle(b, function () { check.abschluss = q; gesucht = ''; });
+      });
+      list.appendChild(b);
+    }
+    function nachName(a, b) { return a.n.localeCompare(b.n, 'de'); }
+
+    list.textContent = '';
+    if (!woerter.length) {
+      var oft = liste.filter(function (q) { return q.top; }), rest = liste.filter(function (q) { return !q.top; }).sort(nachName);
+      kopf(t.haeufig); oft.forEach(eintrag);
+      if (rest.length) { kopf(t.weitere); rest.forEach(eintrag); }
+      return;
+    }
+    if (/^[asw]$/.test(check.weg)) auch = Q.ABSCHLUESSE.filter(function (q) { return liste.indexOf(q) < 0 && passt(q, woerter); });
+    treffer.sort(function (a, b) { return genau(a, woerter) - genau(b, woerter); }).forEach(eintrag);
+    if (auch.length) { kopf(t.auch); auch.forEach(eintrag); }
+    if (!treffer.length && !auch.length) list.appendChild(el('p', 'qual-no-results', t.noResults));
+  }
+
+  function oeffneListe() {
+    $('listeTitle').textContent = T[lang].liste[check.weg];
+    baueListe();
+    zeige('qListe');
     $('qualList').scrollTop = 0;
   }
 
-  function selectQual(item, btn) {
-    qual = item;
-    noneText = null;
-    markSelected(btn);
-    renderResult();
-    updateNext();
-    $('qualNav').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  /* ── Fragen ──────────────────────────────────────── */
+  function landName(code, l) {
+    var name;
+    try { name = new Intl.DisplayNames([l], { type: 'region' }).of(code.slice(0, 2)); } catch (e) { name = code.slice(0, 2); }
+    if (/^(BY|RU)/.test(code)) name += ' (' + (code.length > 2 ? T[l].bis2022 : T[l].nach2022) + ')';
+    return name;
   }
 
-  function renderResult() {
-    var box = $('qualResult');
-    box.hidden = !qual;
-    if (!qual) return;
-    var t = T[lang], r = t.res[qual.c], html;
-    var req = qual.req ? REQ[qual.req][lang] : '', info = qual.info ? INFO[qual.info][lang] : '';
-    if (qual.c === 1) {
-      html = '<strong>' + r[0] + '</strong>' + (req ? t.needPrefix + req : info || r[1]);
-    } else {
-      html = '<strong>' + r[0] + '</strong>' + r[1] + req;
-      if (info) html += '<span class="qual-note">' + info + '</span>';
-      if (/Berufserfahrung/.test(REQ[qual.req].de)) html += '<span class="qual-note">' + t.noInternship + '</span>';
-      html += '<span class="qual-note">' + r[2] + '</span>';
+  function antwortText(id, l) {
+    var v = check.a[id];
+    if (v === undefined) return '';
+    if (id === 'land') return landName(v, l);
+    var o = T[l].frage[id][2][v];
+    return o === 1 ? T[l][v] : o;
+  }
+
+  function baueFrage() {
+    var t = T[lang], f = t.frage[frage], box = $('frageOptionen');
+    $('frageTitle').textContent = f[0];
+    $('frageSub').textContent = f[1];
+    $('frageSub').hidden = !f[1];
+    box.textContent = '';
+    if (frage === 'land') {
+      var sel = el('select', 'check-select'), leer = el('option', '', t.landWaehlen);
+      sel.setAttribute('aria-label', f[0]);
+      leer.value = '';
+      sel.appendChild(leer);
+      Q.HOCHSCHULRAUM.concat(Q.WEITERE_LAENDER).map(function (c) { return [c, landName(c, lang)]; })
+        .sort(function (a, b) { return a[1].localeCompare(b[1], lang); })
+        .forEach(function (l) { var o = el('option', '', l[1]); o.value = l[0]; sel.appendChild(o); });
+      sel.value = check.a.land || '';
+      sel.addEventListener('change', function () { check.a.land = sel.value || undefined; zeigeWeiter(); });
+      box.appendChild(sel);
+      return;
     }
-    box.className = 'qual-result-box qr' + qual.c;
-    box.innerHTML = html;
+    Object.keys(f[2]).forEach(function (v) {
+      var gewaehlt = check.a[frage] === v;
+      var b = el('button', 'quiz-option' + (gewaehlt ? ' selected' : ''), f[2][v] === 1 ? t[v] : f[2][v]);
+      b.type = 'button';
+      b.setAttribute('data-antwort', v);
+      b.setAttribute('aria-pressed', gewaehlt ? 'true' : 'false');
+      b.addEventListener('click', function () { waehle(b, function () { check.a[frage] = v; }); });
+      box.appendChild(b);
+    });
+  }
+
+  /* ── Ergebnis ────────────────────────────────────── */
+  var SYMBOL = {
+    ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    fehlt: '<svg viewBox="0 0 24 24"><path d="M12 6v8M12 18h.01"/></svg>',
+    person: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>'
+  };
+
+  function abschlussName(l) { return check.abschluss ? check.abschluss.n : check.weg === 'ohne' ? T[l].ohneWeg : T[l].ohneAbschluss; }
+
+  function kasten(titel) {
+    var b = el('div', 'check-box');
+    b.appendChild(el('strong', '', titel));
+    return b;
+  }
+
+  function baueErgebnis() {
+    var t = T[lang], e = Q.pruefen(check), box = $('ergebnis'), head = el('div', 'check-head'), icon = el('span', 'check-icon');
+    var gut = e.status === 'erfuellt' || e.status === 'teilweise';
+    box.className = 'check-result is-' + e.status;
+    box.textContent = '';
+
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = gut ? SYMBOL.ok : e.status === 'fehlt' ? SYMBOL.fehlt : SYMBOL.person;
+    var titel = el('p', 'quiz-question', e.status === 'fehlt' && e.fehlt.length > 1 ? t.titel.fehltMehr : t.titel[e.status]);
+    titel.tabIndex = -1;
+    head.appendChild(icon);
+    head.appendChild(titel);
+    box.appendChild(head);
+
+    var durch = check.weg === 'offen' && t.durch[e.durch + 'Offen'] ? e.durch + 'Offen' : e.durch;
+    box.appendChild(el('p', 'check-text', gut ? t.durch[durch] : e.status === 'fehlt' ? t.fehltText : t[e.status]));
+
+    if (e.grenze) {
+      var g = kasten(t.grenzeTitel);
+      g.appendChild(document.createTextNode(t.grenze[e.grenze]));
+      box.appendChild(g);
+    }
+    if (e.fehlt.length) {
+      var f = kasten(t.fehltTitel), ul = el('ul');
+      e.fehlt.forEach(function (wahl, n) {
+        var li = el('li');
+        if (n) li.appendChild(el('span', 'check-und', t.und));
+        wahl.forEach(function (k, i) {
+          if (i) li.appendChild(el('span', 'check-oder', t.oder));
+          li.appendChild(document.createTextNode(t.fehlt[k]));
+        });
+        ul.appendChild(li);
+      });
+      f.appendChild(ul);
+      box.appendChild(f);
+      if (e.hinweis) box.appendChild(el('p', 'check-hinweis', t.hinweis[e.hinweis]));
+    }
+
+    var dl = el('dl', 'check-facts');
+    [['abschluss', abschlussName(lang)]].concat(Q.fragen(check).map(function (id) { return [id, antwortText(id, lang)]; })).forEach(function (z) {
+      var d = el('div');
+      d.appendChild(el('dt', '', t.fakt[z[0]]));
+      d.appendChild(el('dd', '', z[1]));
+      dl.appendChild(d);
+    });
+    box.appendChild(dl);
+
+    if (e.nachweise.length) box.appendChild(el('p', 'check-small', t.nachweisTitel + ' ' + e.nachweise.map(function (k) { return t.nachweis[k]; }).join('; ') + '.'));
+    var basis = el('p', 'check-small');
+    basis.innerHTML = t.grundlage.replace('{stand}', Q.STAND);
+    box.appendChild(basis);
   }
 
   /* ── Zusammenfassung und Versand ─────────────────── */
-  function qualLabel() { return qual ? qual.n : T[lang].summaryNone; }
-
-  function buildSummary() {
-    var t = T[lang], box = $('quizSummary'), strong = document.createElement('strong');
-    strong.textContent = t.summaryLabel;
+  function baueKontakt() {
+    var t = T[lang], box = $('quizSummary');
     box.textContent = '📋 ';
-    box.appendChild(strong);
+    box.appendChild(el('strong', '', t.summaryLabel));
     box.appendChild(document.createTextNode(' ' + [
-      qualLabel(), t.hours[answers.hours] || answers.hours, t.summaryStart + ' ' + (t.start[answers.start] || answers.start)
-    ].join(' · ')));
-    /* An uns geht alles auf Deutsch */
-    $('f_qualification').value = GROUP_DE[group] + ': ' + (qual ? qual.n : 'nicht in der Liste oder unsicher' + (noneText ? ' (gesucht: „' + noneText + '“)' : ''));
-    $('f_category').value = qual ? CAT_DE[qual.c] : 'offen';
-    $('f_hours').value = answers.hours;
-    $('f_start').value = answers.start;
-    $('f_lang').value = lang === 'en' ? 'Englisch' : 'Deutsch';
+      abschlussName(lang), antwortText('erfahrung', lang) && t.fakt.erfahrung + ': ' + antwortText('erfahrung', lang),
+      t.stunden[zeit.stunden] || zeit.stunden, t.summaryStart + ' ' + (t.start[zeit.start] || zeit.start)
+    ].filter(Boolean).join(' · ')));
+
+    var frei = !check.abschluss;
+    $('berufFeld').hidden = !frei;
+    $('f_beruf').disabled = !frei;
+    if (frei && gesucht && !$('f_beruf').value) $('f_beruf').value = gesucht;
+    baueMail();
   }
 
-  function checkReach() {
+  /* Reihenfolge in der E-Mail: Ergebnis, Kontaktdaten, Einzelheiten. Das Ergebnis steht auch im Betreff,
+     damit wir Bewerbungen schon im Postfach sortieren können. */
+  function baueMail() {
+    var d = T.de, e = Q.pruefen(check), s = MAIL_DE.status[e.status], q = check.abschluss;
+    var name = $('f_name').value.trim(), weg = MAIL_DE.weg[check.weg];
+    if (/^[asw]$/.test(check.weg) && q && q.g.indexOf(check.weg) < 0) weg = MAIL_DE.weg[q.g.charAt(0)];
+    var zeilen = [
+      ['Ergebnis', s[0] + ' ' + s[1] + (e.kat ? ', Kategorie ' + e.kat : '')],
+      ['Fehlt noch', e.fehlt.map(function (w) { return w.map(function (k) { return MAIL_DE.fehlt[k]; }).join(' oder '); }).join(' UND ')],
+      ['Einsetzbar für', e.status === 'erfuellt' || e.status === 'teilweise' ? MAIL_DE.einsatz[e.grenze || 'ohne'] : '']
+    ], details = [
+      ['Abschluss', q ? q.n + (weg ? ', ' + weg : '') : abschlussName('de')]
+    ];
+    Q.fragen(check).forEach(function (id) { details.push([d.fakt[id], antwortText(id, 'de')]); });
+    details.push(
+      ['Arbeitszeit', zeit.stunden], ['Start', zeit.start],
+      ['Nachweise anfordern', e.nachweise.map(function (k) { return d.nachweis[k]; }).join('; ')],
+      ['Regel laut Matrix', Q.REGEL_DE[e.regel] + ' (Stand ' + Q.STAND + ')'],
+      ['Hinweis', 'Einschätzung nach eigenen Angaben, noch nicht geprüft.' + (lang === 'en' ? ' Die Person hat das englische Formular genutzt.' : '')]
+    );
+    [['applyData', zeilen], ['applyDetails', details]].forEach(function (teil) {
+      var box = $(teil[0]);
+      box.textContent = '';
+      teil[1].forEach(function (z) {
+        if (!z[1]) return;
+        var i = el('input');
+        i.type = 'hidden';
+        i.name = z[0];
+        i.value = z[1];
+        box.appendChild(i);
+      });
+    });
+    var kurz = q ? q.n.replace(/ \(.*\)$/, '') : $('f_beruf').value.trim() || abschlussName('de');
+    $('f_subject').value = s[0] + ' Bewerbung, ' + s[2] + ': ' + (name ? name + ', ' : '') + kurz;
+  }
+
+  function pruefeKontakt() {
     var ok = $('f_phone').value.trim() || $('f_email').value.trim();
     $('f_phone').setCustomValidity(ok ? '' : T[lang].reachError);
   }
-  ['f_phone', 'f_email'].forEach(function (id) { $(id).addEventListener('input', checkReach); });
+  ['f_phone', 'f_email'].forEach(function (id) { $(id).addEventListener('input', pruefeKontakt); });
 
   function mailLink() {
-    var lines = [];
-    new FormData(form).forEach(function (v, k) { if (v && k.charAt(0) !== '_' && k !== 'Datenschutz') lines.push(k + ': ' + v); });
-    return 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Bewerbung als Schulbegleitung') + '&body=' + encodeURIComponent(lines.join('\n'));
+    var zeilen = [];
+    new FormData(form).forEach(function (v, k) { if (v && k.charAt(0) !== '_' && k !== 'Datenschutz') zeilen.push(k + ': ' + v); });
+    return 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Bewerbung als Schulbegleitung') + '&body=' + encodeURIComponent(zeilen.join('\n'));
   }
 
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
     var btn = $('applySubmit'), err = $('applyError');
+    baueMail();
     btn.disabled = true;
     btn.textContent = T[lang].sending;
     err.hidden = true;
     window.sendForm(form).then(function () {
       $('doneText').textContent = T[lang].doneText.replace('{name}', $('f_name').value.trim());
-      go('qDone');
+      zeige('qDone');
       form.reset();
     }, function () {
       err.innerHTML = T[lang].errorText;
@@ -450,45 +597,52 @@
   function setLang(l) {
     lang = l;
     var t = T[l];
+    /* Wer das englische Formular nutzt, wird nach den Deutschkenntnissen gefragt */
+    if (schritt === 'qWeg' || schritt === 'qListe') check.deutschFragen = l === 'en';
     wrapper.lang = l;
     ['de', 'en'].forEach(function (x) {
       var b = $('lang-' + x);
       b.classList.toggle('active', x === l);
       b.setAttribute('aria-pressed', x === l ? 'true' : 'false');
     });
-    wrapper.querySelectorAll('[data-i18n]').forEach(function (el) { el.innerHTML = t[el.getAttribute('data-i18n')]; });
-    wrapper.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) { el.placeholder = t[el.getAttribute('data-i18n-placeholder')]; });
+    wrapper.querySelectorAll('[data-i18n]').forEach(function (n) { n.innerHTML = t[n.getAttribute('data-i18n')]; });
+    wrapper.querySelectorAll('[data-i18n-placeholder]').forEach(function (n) { n.placeholder = t[n.getAttribute('data-i18n-placeholder')]; });
     $('qualSearch').setAttribute('aria-label', t.searchLabel);
-    if (group) { $('qualPhaseBTitle').textContent = t.gt[group]; renderList(); renderResult(); }
-    if (current === 'qStep4') buildSummary();
+    if (check.weg && check.weg !== 'ohne') { $('listeTitle').textContent = t.liste[check.weg]; baueListe(); }
+    if (schritt === 'qFrage') baueFrage();
+    if (schritt === 'qErgebnis') baueErgebnis();
+    if (schritt === 'qKontakt') baueKontakt();
     $('applyError').hidden = true;
-    checkReach();
+    pruefeKontakt();
   }
 
   /* ── Bedienung ───────────────────────────────────── */
-  wrapper.querySelectorAll('[data-group]').forEach(function (b) {
-    b.addEventListener('click', function () { openGroup(b.getAttribute('data-group')); pickAndGo(b, 'qualPhaseB'); });
+  wrapper.querySelectorAll('[data-weg]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var weg = b.getAttribute('data-weg');
+      waehle(b, function () {
+        if (weg === check.weg) return;
+        check.weg = weg; check.abschluss = null; check.a = {}; gesucht = '';
+        $('qualSearch').value = '';
+      }, function () { if (weg === 'ohne') zeigeFrage(Q.fragen(check)[0]); else oeffneListe(); });
+    });
   });
   wrapper.querySelectorAll('[data-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
-      var key = b.getAttribute('data-pick');
-      answers[key] = b.getAttribute('data-value');
-      pickAndGo(b, key === 'hours' ? 'qStep3' : 'qStep4');
+      waehle(b, function () { zeit[b.getAttribute('data-pick')] = b.getAttribute('data-value'); });
     });
   });
-  wrapper.querySelectorAll('[data-go]').forEach(function (b) {
-    b.addEventListener('click', function () { go(b.getAttribute('data-go')); });
-  });
+  wrapper.querySelectorAll('[data-next]').forEach(function (b) { b.addEventListener('click', weiter); });
+  wrapper.querySelectorAll('[data-back]').forEach(function (b) { b.addEventListener('click', zurueck); });
   $('qualNone').addEventListener('click', function () {
-    qual = null;
-    noneText = $('qualSearch').value.trim();
-    go('qStep2');
+    check.abschluss = null;
+    gesucht = $('qualSearch').value.trim();
+    weiter();
   });
-  $('qualSearch').addEventListener('input', renderList);
-  $('qualSearch').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); this.blur(); } });
+  $('qualSearch').addEventListener('input', baueListe);
+  $('qualSearch').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); this.blur(); } });
   $('lang-de').addEventListener('click', function () { setLang('de'); });
   $('lang-en').addEventListener('click', function () { setLang('en'); });
 
   setLang('de');
-  updateNext();
 })();

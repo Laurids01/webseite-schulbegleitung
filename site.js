@@ -8,9 +8,12 @@
      Verlangt Formspree eine Spam-Prüfung (403), wird normal abgeschickt,
      damit keine Nachricht verloren geht. */
   window.sendForm = function (form) {
+    /* Leere Felder weglassen, damit die E-Mail kurz bleibt */
+    var data = new FormData();
+    new FormData(form).forEach(function (v, k) { if (v !== '') data.append(k, v); });
     return fetch(form.action, {
       method: 'POST',
-      body: new FormData(form),
+      body: data,
       headers: { Accept: 'application/json' }
     }).then(function (res) {
       if (res.ok) return;

@@ -23,6 +23,7 @@
   </script>
   <link rel="stylesheet" href="style.css" />
   <script src="site.js" defer></script>
+  <script src="qualifikation.js" defer></script>
   <script src="bewerbung.js" defer></script>
   <style>
     /* ── Stellenanzeigen ────────────────────────────── */
@@ -409,23 +410,50 @@
       cursor: pointer;
     }
     .qual-none:hover { background: var(--teal-bg); }
-    .qual-note { display: block; margin-top: 6px; font-size: .84rem; }
     .quiz-done { text-align: center; padding: 12px 0; }
     .quiz-done .quiz-question { margin-bottom: 10px; }
     .quiz-done p { color: var(--text-soft); max-width: 460px; margin: 0 auto; }
     .quiz-done-cv { margin-top: 22px !important; padding-top: 20px; border-top: 1px solid var(--border); font-size: .9rem; }
     .quiz-done-cv a { color: var(--teal-dark); font-weight: 600; overflow-wrap: anywhere; }
     .quiz-noscript { padding: 0 24px 32px; text-align: center; }
-    .qual-result-box {
-      margin-top: 12px; padding: 13px 16px;
-      border-radius: var(--radius-sm);
-      font-size: .86rem; line-height: 1.55;
+    .quiz-option-text { display: block; }
+    .quiz-option small, .qual-item small { display: block; margin-top: 2px; font-size: .82rem; font-weight: 400; color: var(--text-soft); }
+
+    .check-select {
+      width: 100%; padding: 14px 16px;
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--text);
+      font-family: inherit; font-size: 1rem;
     }
-    .qual-result-box strong { display: block; margin-bottom: 3px; font-size: .9rem; }
-    .qr1 { background: #d1fae5; border: 1px solid #6ee7b7; color: #065f46; }
-    .qr2 { background: #fef9c3; border: 1px solid #fde047; color: #713f12; }
-    .qr3 { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; }
-    .qr4 { background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; }
+    .check-select:focus { border-color: var(--teal); outline: none; }
+
+    /* Ergebnis */
+    .check-head { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+    .check-head .quiz-question { margin: 0; }
+    .check-icon {
+      width: 44px; height: 44px; flex-shrink: 0;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      color: #fff; background: var(--check);
+    }
+    .check-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .check-result { --check: #047857; --check-bg: #ecfdf5; --check-line: #a7f3d0; }
+    .check-result.is-teilweise { --check: #0f766e; --check-bg: #f0fdfa; --check-line: #99f6e4; }
+    .check-result.is-fehlt { --check: #b45309; --check-bg: #fffbeb; --check-line: #fde68a; }
+    .check-result.is-einzelfall, .check-result.is-pruefen { --check: #1d4ed8; --check-bg: #eff6ff; --check-line: #bfdbfe; }
+    .check-text { line-height: 1.6; }
+    .check-box { margin-top: 16px; padding: 16px 18px; background: var(--check-bg); border: 1px solid var(--check-line); border-radius: var(--radius-sm); font-size: .92rem; line-height: 1.55; }
+    .check-box strong { display: block; margin-bottom: 6px; color: var(--check); }
+    .check-box ul { list-style: none; margin: 0; padding: 0; }
+    .check-oder, .check-und { display: block; margin: 6px 0; font-size: .8rem; font-weight: 700; color: var(--check); }
+    .check-und { margin-top: 0; }
+    .check-hinweis { margin-top: 12px; font-size: .92rem; line-height: 1.55; }
+    .check-box li + li { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--check-line); }
+    .check-facts { margin-top: 18px; font-size: .88rem; border-top: 1px solid var(--border); }
+    .check-facts div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .check-facts dt { color: var(--text-soft); flex-shrink: 0; }
+    .check-facts dd { margin: 0; text-align: right; font-weight: 600; }
+    .check-small { margin-top: 14px; font-size: .82rem; line-height: 1.55; color: var(--text-soft); }
 
     @media (max-width: 768px) {
       .stelle-body { grid-template-columns: 1fr; gap: 0; }
@@ -522,7 +550,7 @@
   <div class="section-inner">
     <span class="section-label">⚡ 2-Minuten-Bewerbung</span>
     <h2 class="section-title">Jetzt bewerben – schnell & unkompliziert</h2>
-    <p class="section-intro">Kein langer Lebenslauf. Drei kurze Fragen, Ihre Kontaktdaten – und wir melden uns persönlich bei Ihnen.</p>
+    <p class="section-intro">Kein Lebenslauf nötig. Beantworten Sie ein paar Fragen durch Antippen und sehen Sie sofort, ob Ihre Qualifikation passt. Danach melden wir uns persönlich bei Ihnen.</p>
 
     <div class="quiz-wrapper">
       <div class="quiz-progress">
@@ -536,76 +564,97 @@
           <button type="button" class="lang-btn" id="lang-en" aria-label="English" aria-pressed="false">🇬🇧</button>
         </div>
 
-        <!-- Schritt 1: Qualifikationsart -->
-        <div class="quiz-step" id="qualPhaseA">
-          <p class="quiz-step-label" data-i18n="step1label">Schritt 1 von 3</p>
-          <p class="quiz-question" tabindex="-1" data-i18n="phaseATitle">Was bringen Sie mit?</p>
-          <p class="quiz-sub" data-i18n="phaseASubtitle">Tippen Sie auf das, was am besten passt. Viele wissen nicht, dass sie bereits qualifiziert sind.</p>
+        <!-- Teil 1: Qualifikation. Listen, Fragen und Ergebnis kommen aus bewerbung.js, die Regeln aus qualifikation.js -->
+        <div class="quiz-step" id="qWeg">
+          <p class="quiz-step-label" data-i18n="teil1">Teil 1 von 3: Qualifikation</p>
+          <p class="quiz-question" tabindex="-1" data-i18n="wegTitle">Was bringen Sie mit?</p>
+          <p class="quiz-sub" data-i18n="wegSub">Wenn mehreres passt, wählen Sie das mit dem stärksten Bezug zu Kindern, Pädagogik oder Pflege.</p>
           <div class="quiz-options">
-            <button type="button" class="quiz-option" data-group="hochschule">
-              <span class="quiz-option-icon" aria-hidden="true">🎓</span>
-              <span data-i18n="grpHochschule">Hochschulabschluss (Bachelor, Master oder Diplom)</span>
-            </button>
-            <button type="button" class="quiz-option" data-group="ausbildung">
+            <button type="button" class="quiz-option" data-weg="a">
               <span class="quiz-option-icon" aria-hidden="true">📜</span>
-              <span data-i18n="grpAusbildung">Berufsausbildung (staatlich anerkannt)</span>
+              <span class="quiz-option-text"><span data-i18n="wegA">Abgeschlossene Ausbildung</span><small data-i18n="wegASub">z. B. Erzieher/in, Sozialassistenz, Pflege</small></span>
             </button>
-            <button type="button" class="quiz-option" data-group="weiterbildung">
+            <button type="button" class="quiz-option" data-weg="s">
+              <span class="quiz-option-icon" aria-hidden="true">🎓</span>
+              <span class="quiz-option-text"><span data-i18n="wegS">Abgeschlossenes Studium</span><small data-i18n="wegSSub">Bachelor, Master, Diplom oder Staatsexamen</small></span>
+            </button>
+            <button type="button" class="quiz-option" data-weg="w">
               <span class="quiz-option-icon" aria-hidden="true">📚</span>
-              <span data-i18n="grpWeiterbildung">Weiterbildung oder Kurs</span>
+              <span class="quiz-option-text"><span data-i18n="wegW">Weiterbildung oder Kurs</span><small data-i18n="wegWSub">z. B. Schulassistenz, Kindertagespflege</small></span>
             </button>
-            <button type="button" class="quiz-option" data-group="studium">
+            <button type="button" class="quiz-option" data-weg="ausland">
+              <span class="quiz-option-icon" aria-hidden="true">🌍</span>
+              <span class="quiz-option-text"><span data-i18n="wegAusland">Abschluss aus dem Ausland</span><small data-i18n="wegAuslandSub">Studium oder Ausbildung</small></span>
+            </button>
+            <button type="button" class="quiz-option" data-weg="offen">
               <span class="quiz-option-icon" aria-hidden="true">✏️</span>
-              <span data-i18n="grpStudium">Ich studiere noch (ab 3. Semester)</span>
+              <span class="quiz-option-text"><span data-i18n="wegOffen">Studium oder Ausbildung ohne Abschluss</span><small data-i18n="wegOffenSub">noch dabei oder abgebrochen</small></span>
             </button>
-            <button type="button" class="quiz-option" data-group="erfahrung">
+            <button type="button" class="quiz-option" data-weg="ohne">
               <span class="quiz-option-icon" aria-hidden="true">💼</span>
-              <span data-i18n="grpErfahrung">Nur Berufserfahrung (keine formale Ausbildung)</span>
+              <span class="quiz-option-text"><span data-i18n="wegOhne">Anderer Beruf oder keine Ausbildung</span><small data-i18n="wegOhneSub">z. B. Quereinstieg, Berufserfahrung, Ehrenamt</small></span>
             </button>
           </div>
         </div>
 
-        <!-- Schritt 1: genauer Abschluss (Liste kommt aus bewerbung.js) -->
-        <div class="quiz-step" id="qualPhaseB" hidden>
-          <p class="quiz-step-label" data-i18n="step1label">Schritt 1 von 3</p>
-          <p class="quiz-question" tabindex="-1" id="qualPhaseBTitle"></p>
-          <p class="quiz-sub" data-i18n="phaseBSubtitle">Tippen Sie auf Ihren Abschluss, dann sehen Sie sofort, ob er anerkannt wird.</p>
+        <div class="quiz-step" id="qListe" hidden>
+          <p class="quiz-step-label" data-i18n="teil1">Teil 1 von 3: Qualifikation</p>
+          <p class="quiz-question" tabindex="-1" id="listeTitle"></p>
           <div class="qual-search-wrap">
             <input type="search" class="qual-search" id="qualSearch" autocomplete="off" enterkeyhint="search" aria-label="Abschluss suchen" data-i18n-placeholder="searchPlaceholder" placeholder="Suchen, z. B. Erzieherin">
           </div>
           <div class="qual-list" id="qualList"></div>
           <button type="button" class="qual-none" id="qualNone" data-i18n="noneBtn">Nicht dabei oder unsicher? Trotzdem weiter →</button>
-          <div id="qualResult" role="status" hidden></div>
-          <div class="quiz-nav" id="qualNav">
-            <button type="button" class="quiz-back" data-go="qualPhaseA" data-i18n="btnZurueck">← Zurück</button>
-            <button type="button" class="btn btn-primary" id="nextQual" data-go="qStep2" data-i18n="btnWeiter" hidden>Weiter →</button>
+          <div class="quiz-nav">
+            <button type="button" class="quiz-back" data-back data-i18n="btnZurueck">← Zurück</button>
+            <button type="button" class="btn btn-primary" data-next data-i18n="btnWeiter" hidden>Weiter →</button>
           </div>
         </div>
 
-        <!-- Schritt 2: Stunden -->
-        <div class="quiz-step" id="qStep2" hidden>
-          <p class="quiz-step-label" data-i18n="step2label">Schritt 2 von 3</p>
+        <div class="quiz-step" id="qFrage" hidden>
+          <p class="quiz-step-label" data-i18n="teil1">Teil 1 von 3: Qualifikation</p>
+          <p class="quiz-question" tabindex="-1" id="frageTitle"></p>
+          <p class="quiz-sub" id="frageSub"></p>
+          <div class="quiz-options" id="frageOptionen"></div>
+          <div class="quiz-nav">
+            <button type="button" class="quiz-back" data-back data-i18n="btnZurueck">← Zurück</button>
+            <button type="button" class="btn btn-primary" data-next data-i18n="btnWeiter" hidden>Weiter →</button>
+          </div>
+        </div>
+
+        <div class="quiz-step" id="qErgebnis" hidden>
+          <p class="quiz-step-label" data-i18n="ergebnisLabel">Ihr Ergebnis</p>
+          <div class="check-result" id="ergebnis"></div>
+          <div class="quiz-nav">
+            <button type="button" class="quiz-back" data-back data-i18n="btnZurueck">← Zurück</button>
+            <button type="button" class="btn btn-primary" data-next data-i18n="btnBewerben">Jetzt bewerben →</button>
+          </div>
+        </div>
+
+        <!-- Teil 2: Arbeitszeit -->
+        <div class="quiz-step" id="qStunden" hidden>
+          <p class="quiz-step-label" data-i18n="teil2">Teil 2 von 3: Arbeitszeit</p>
           <p class="quiz-question" tabindex="-1" data-i18n="step2title">Wie viele Stunden pro Woche wären Sie verfügbar?</p>
           <div class="quiz-options">
-            <button type="button" class="quiz-option" data-pick="hours" data-value="bis 20 Stunden">
+            <button type="button" class="quiz-option" data-pick="stunden" data-value="bis 20 Stunden">
               <span data-i18n="step2opt1">Bis zu 20 Stunden – Teilzeit</span>
             </button>
-            <button type="button" class="quiz-option" data-pick="hours" data-value="20–30 Stunden">
+            <button type="button" class="quiz-option" data-pick="stunden" data-value="20–30 Stunden">
               <span data-i18n="step2opt2">20–30 Stunden – flexible Teilzeit</span>
             </button>
-            <button type="button" class="quiz-option" data-pick="hours" data-value="ab 30 Stunden">
+            <button type="button" class="quiz-option" data-pick="stunden" data-value="ab 30 Stunden">
               <span data-i18n="step2opt3">30+ Stunden – Vollzeit oder nahezu Vollzeit</span>
             </button>
           </div>
           <div class="quiz-nav">
-            <button type="button" class="quiz-back" data-go="qualPhaseB" data-i18n="btnZurueck">← Zurück</button>
-            <button type="button" class="btn btn-primary" id="nextHours" data-go="qStep3" data-i18n="btnWeiter" hidden>Weiter →</button>
+            <button type="button" class="quiz-back" data-back data-i18n="btnZurueck">← Zurück</button>
+            <button type="button" class="btn btn-primary" data-next data-i18n="btnWeiter" hidden>Weiter →</button>
           </div>
         </div>
 
-        <!-- Schritt 3: Start -->
-        <div class="quiz-step" id="qStep3" hidden>
-          <p class="quiz-step-label" data-i18n="step3label">Schritt 3 von 3</p>
+        <!-- Teil 2: Start -->
+        <div class="quiz-step" id="qStart" hidden>
+          <p class="quiz-step-label" data-i18n="teil2">Teil 2 von 3: Arbeitszeit</p>
           <p class="quiz-question" tabindex="-1" data-i18n="step3title">Wann könnten Sie frühestens beginnen?</p>
           <div class="quiz-options">
             <button type="button" class="quiz-option" data-pick="start" data-value="sofort">
@@ -622,24 +671,21 @@
             </button>
           </div>
           <div class="quiz-nav">
-            <button type="button" class="quiz-back" data-go="qStep2" data-i18n="btnZurueck">← Zurück</button>
-            <button type="button" class="btn btn-primary" id="nextStart" data-go="qStep4" data-i18n="btnWeiter" hidden>Weiter →</button>
+            <button type="button" class="quiz-back" data-back data-i18n="btnZurueck">← Zurück</button>
+            <button type="button" class="btn btn-primary" data-next data-i18n="btnWeiter" hidden>Weiter →</button>
           </div>
         </div>
 
-        <!-- Kontaktdaten -->
-        <div class="quiz-step" id="qStep4" hidden>
-          <p class="quiz-step-label" data-i18n="step4label">Fast geschafft!</p>
+        <!-- Teil 3: Kontakt -->
+        <div class="quiz-step" id="qKontakt" hidden>
+          <p class="quiz-step-label" data-i18n="teil3">Teil 3 von 3: Kontakt</p>
           <p class="quiz-question" tabindex="-1" data-i18n="step4title">Wie erreichen wir Sie? Wir melden uns innerhalb von 24 Stunden.</p>
           <div class="quiz-summary" id="quizSummary"></div>
 
           <form class="quiz-form" id="applyForm" action="https://formspree.io/f/xqejpkva" method="POST">
-            <input type="hidden" name="_subject" value="Schnellbewerbung über Website">
-            <input type="hidden" name="Qualifikation" id="f_qualification" value="">
-            <input type="hidden" name="Einstufung" id="f_category" value="">
-            <input type="hidden" name="Verfügbarkeit" id="f_hours" value="">
-            <input type="hidden" name="Starttermin" id="f_start" value="">
-            <input type="hidden" name="Sprache" id="f_lang" value="Deutsch">
+            <input type="hidden" name="_subject" id="f_subject" value="Bewerbung über die Webseite">
+            <!-- applyData und applyDetails: Zusammenfassung für uns, wird von bewerbung.js gefüllt -->
+            <div id="applyData" hidden></div>
             <div>
               <label for="f_name" data-i18n="labelName">Ihr Name *</label>
               <input type="text" id="f_name" name="Name" autocomplete="name" required>
@@ -657,18 +703,28 @@
               </div>
               <p class="field-hint" id="reachHint" data-i18n="reachHint">Telefon oder E-Mail genügt. Gern auch beides.</p>
             </div>
+            <div id="berufFeld" hidden>
+              <label for="f_beruf" data-i18n="labelBeruf">Was haben Sie gelernt oder zuletzt gearbeitet? (optional)</label>
+              <input type="text" id="f_beruf" name="Gelernter Beruf" autocomplete="off" disabled>
+            </div>
+            <div>
+              <label for="f_ort" data-i18n="labelOrt">PLZ oder Wohnort (optional)</label>
+              <input type="text" id="f_ort" name="Wohnort" autocomplete="address-level2" aria-describedby="ortHint">
+              <p class="field-hint" id="ortHint" data-i18n="ortHint">Hilft uns, eine Schule in Ihrer Nähe zu finden.</p>
+            </div>
             <div>
               <label for="f_message" data-i18n="labelMessage">Kurze Nachricht (optional)</label>
-              <textarea id="f_message" name="Nachricht" rows="2" data-i18n-placeholder="placeholderMessage" placeholder="z. B. Ihr Abschluss, Erfahrungen, Fragen …"></textarea>
+              <textarea id="f_message" name="Nachricht" rows="2" data-i18n-placeholder="placeholderMessage" placeholder="z. B. Erfahrungen, Wünsche, Fragen …"></textarea>
             </div>
+            <div id="applyDetails" hidden></div>
             <label class="privacy">
               <input type="checkbox" name="Datenschutz" required>
               <span data-i18n="privacyText">Ich habe die <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen und stimme der Verarbeitung meiner Daten zur Kontaktaufnahme zu.</span>
             </label>
             <p class="form-error" id="applyError" role="alert" hidden></p>
             <div class="quiz-nav" style="margin-top:8px;">
-              <button type="button" class="quiz-back" data-go="qStep3" data-i18n="btnZurueck">← Zurück</button>
-              <button type="submit" class="btn btn-primary" id="applySubmit" data-i18n="btnSubmit">Jetzt bewerben ✓</button>
+              <button type="button" class="quiz-back" data-back data-i18n="btnZurueck">← Zurück</button>
+              <button type="submit" class="btn btn-primary" id="applySubmit" data-i18n="btnSubmit">Bewerbung absenden ✓</button>
             </div>
           </form>
         </div>

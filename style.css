@@ -621,7 +621,7 @@ details.faq-card[open] .faq-body { animation: faq-in .5s var(--ease) both; }
 .quiz-option:active { transform: scale(.985); }
 .quiz-option .quiz-option-icon { transition: transform .4s var(--ease-spring); }
 .quiz-option:hover .quiz-option-icon, .quiz-option.selected .quiz-option-icon { transform: scale(1.1) rotate(-6deg); }
-.qual-result-box { animation: pop-in .45s var(--ease) both; }
+.check-icon { animation: pop-in .45s var(--ease) both; }
 .quiz-progress-bar { background: linear-gradient(90deg, var(--teal), var(--teal-mid)) !important; transition: width .7s var(--ease) !important; }
 .calc-slider::-webkit-slider-thumb { transition: transform .2s var(--ease), box-shadow .2s !important; }
 .calc-slider:active::-webkit-slider-thumb { transform: scale(1.2); }
