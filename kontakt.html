@@ -94,7 +94,6 @@
     .form-tip { background: var(--teal-bg); border: 1px solid var(--teal-light); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; }
     .form-tip p { font-size: .92rem; color: var(--teal-dark); line-height: 1.5; margin-bottom: 12px; }
     .field-hint { font-size: .82rem; line-height: 1.5; color: var(--text-soft); }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
     .fg label { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: .85rem; color: var(--text); }
     .fg input, .fg select, .fg textarea {
@@ -121,7 +120,6 @@
 
     @media (max-width: 768px) {
       .kontakt-grid { grid-template-columns: 1fr; }
-      .form-row { grid-template-columns: 1fr; }
       .form-card { padding: 28px 20px; }
       .kontakt-grid { gap: 36px; }
     }
@@ -210,31 +208,9 @@
             <input type="text" id="name" name="name" autocomplete="name" required />
           </div>
 
-          <fieldset class="fg choice">
-            <legend>Wie dürfen wir antworten?</legend>
-            <div class="choice-grid">
-              <label><input type="radio" name="antwort_per" value="E-Mail" checked /><span>Per E-Mail</span></label>
-              <label><input type="radio" name="antwort_per" value="Anruf" /><span>Bitte rufen Sie mich an</span></label>
-            </div>
-          </fieldset>
-
-          <div class="fg" id="feldEmail">
+          <div class="fg">
             <label for="email">E-Mail *</label>
-            <input type="email" id="email" name="email" autocomplete="email" />
-          </div>
-          <div class="form-row" id="feldAnruf">
-            <div class="fg">
-              <label for="telefon">Telefon *</label>
-              <input type="tel" id="telefon" name="telefon" autocomplete="tel" />
-            </div>
-            <div class="fg">
-              <label for="erreichbar">Wann passt es am besten?</label>
-              <select id="erreichbar" name="erreichbar">
-                <option>Egal</option>
-                <option>Vormittags</option>
-                <option>Nachmittags</option>
-              </select>
-            </div>
+            <input type="email" id="email" name="email" autocomplete="email" required />
           </div>
 
           <div class="fg" id="feldOrt" hidden>
@@ -243,7 +219,7 @@
           </div>
 
           <div class="fg">
-            <label for="nachricht" id="nachrichtLabel">Nachricht *</label>
+            <label for="nachricht">Nachricht *</label>
             <textarea id="nachricht" name="nachricht" placeholder="Beschreiben Sie kurz Ihr Anliegen …" required></textarea>
             <p class="field-hint" id="hinweisEltern" hidden>Diagnosen oder Arztberichte brauchen wir hier noch nicht. Das besprechen wir persönlich.</p>
           </div>
@@ -255,7 +231,7 @@
         <div id="formSuccess" class="pop-in" style="text-align:center;padding:32px 16px;" role="status" hidden>
           <svg class="success-check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8 8 16-17"/></svg>
           <h2 style="margin-bottom:8px;">Nachricht gesendet</h2>
-          <p id="successText" style="font-size:.95rem;color:var(--text-soft)">Vielen Dank! Wir melden uns so bald wie möglich bei Ihnen.</p>
+          <p style="font-size:.95rem;color:var(--text-soft)">Vielen Dank! Wir antworten Ihnen so bald wie möglich per E-Mail.</p>
         </div>
       </div>
 
@@ -300,7 +276,6 @@
   (function () {
     const form = document.getElementById('contactForm');
     const $ = id => document.getElementById(id);
-    const value = name => (form.querySelector('[name=' + name + ']:checked') || {}).value || '';
 
     const TITLE = { eltern: 'Begleitung für Ihr Kind anfragen', schule: 'Anfrage von Schule oder Einrichtung' };
     const SUBJECT = { eltern: 'Anfrage von Eltern', schule: 'Anfrage von einer Schule oder Einrichtung', bewerber: 'Bewerbung über das Kontaktformular' };
@@ -309,23 +284,15 @@
       schule: 'Um welche Klassenstufe geht es, und welche Unterstützung wird gebraucht?'
     };
 
-    /* Zeigt nur die Felder, die zum Anliegen und zur gewünschten Antwort passen */
+    /* Zeigt nur die Felder und Hinweise, die zum Anliegen passen */
     function update() {
-      const topic = value('anliegen'), call = value('antwort_per') === 'Anruf';
+      const topic = (form.querySelector('[name=anliegen]:checked') || {}).value || '';
       $('formTitle').textContent = TITLE[topic] || 'Nachricht schreiben';
       $('tipBewerber').hidden = topic !== 'bewerber';
       $('feldOrt').hidden = $('hinweisEltern').hidden = topic !== 'eltern';
-      $('feldEmail').hidden = call;
-      $('feldAnruf').hidden = !call;
-      $('email').required = !call;
-      $('telefon').required = call;
-      $('email').disabled = call;
-      $('telefon').disabled = $('erreichbar').disabled = !call;
       $('ort').disabled = topic !== 'eltern';
-      $('nachricht').required = !call;
-      $('nachrichtLabel').textContent = call ? 'Nachricht (optional)' : 'Nachricht *';
       $('nachricht').placeholder = PLACEHOLDER[topic] || 'Beschreiben Sie kurz Ihr Anliegen …';
-      $('betreff').value = (SUBJECT[topic] || 'Neue Anfrage') + (call ? ' – Rückruf gewünscht' : '') + ' (Webseite)';
+      $('betreff').value = (SUBJECT[topic] || 'Neue Anfrage') + ' (Webseite)';
     }
     form.addEventListener('change', update);
 
@@ -349,7 +316,6 @@
       button.textContent = 'Wird gesendet …';
       $('formError').hidden = true;
       window.sendForm(form).then(() => {
-        if (value('antwort_per') === 'Anruf') $('successText').textContent = 'Vielen Dank! Wir rufen Sie so bald wie möglich an.';
         form.hidden = $('formTitle').hidden = true;
         $('formSuccess').hidden = false;
         $('formular').scrollIntoView({ block: 'nearest' });
