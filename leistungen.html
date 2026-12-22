@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Leistungen – B & H Schulbegleitung Hannover</title>
   <meta name="description" content="Qualifizierte und unqualifizierte Schulbegleitung in Hannover nach SGB VIII und SGB IX. Finanziert über Jugend- und Sozialamt." />
+  <link rel="canonical" href="https://bh-schulbegleitung-hannover.de/leistungen.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="de_DE" />
+  <meta property="og:url" content="https://bh-schulbegleitung-hannover.de/leistungen.html" />
+  <meta property="og:title" content="Leistungen – B &amp; H Schulbegleitung Hannover" />
+  <meta property="og:description" content="Qualifizierte und unqualifizierte Schulbegleitung in Hannover nach SGB VIII und SGB IX. Finanziert über Jugend- und Sozialamt." />
+  <meta property="og:image" content="https://bh-schulbegleitung-hannover.de/vorschaubild.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -152,6 +160,8 @@
       border-radius: var(--radius);
       margin-bottom: 14px;
     }
+    .faq-card .faq-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 12px; }
+    .faq-links a { color: var(--teal-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
     .faq-card p { font-size: .92rem; color: var(--text-soft); line-height: 1.7; margin: 0; }
 
     @media (max-width: 768px) {
@@ -185,11 +195,16 @@
   </div>
 </nav>
 
+<main>
 <div class="page-header">
   <div class="page-header-inner">
     <div class="breadcrumb"><a href="index.html">Startseite</a> › Leistungen</div>
     <h1>Unsere Leistungen</h1>
     <p>Schulbegleitung nach SGB VIII und SGB IX – individuell, verlässlich und eng abgestimmt mit allen Beteiligten.</p>
+    <div class="hero-actions">
+      <a href="kontakt.html#eltern" class="btn btn-white">Begleitung anfragen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+      <a href="#fragen" class="btn btn-ghost">Häufige Fragen</a>
+    </div>
   </div>
 </div>
 
@@ -248,7 +263,7 @@
 </section>
 
 <!-- FAQ -->
-<section class="section faq-section" style="padding-bottom: 0;">
+<section class="section faq-section" id="fragen" style="padding-bottom: 0;">
   <div class="section-inner">
     <span class="section-label">Fragen & Antworten</span>
     <h2 class="section-title">Häufige Fragen von Eltern</h2>
@@ -258,6 +273,14 @@
       <summary>Was kostet die Schulbegleitung für uns als Familie?<span class="faq-icon" aria-hidden="true"></span></summary>
       <div class="faq-body">
         <p>Für Sie als Eltern entstehen <strong style="color:var(--text)">keine Kosten</strong>. Die Schulbegleitung ist eine Leistung der Eingliederungshilfe. Nach erfolgreicher Beantragung und Bewilligung durch den zuständigen Träger (Jugendamt oder Sozialamt) wird das Budget direkt und zu 100 % von der Behörde übernommen.</p>
+      </div>
+    </details>
+
+    <details class="faq-card">
+      <summary>Wo stellen wir den Antrag?<span class="faq-icon" aria-hidden="true"></span></summary>
+      <div class="faq-body">
+        <p>Erste Anlaufstelle ist der <strong style="color:var(--text)">Teilhabeservice der Region Hannover</strong>. Er berät Sie und klärt auch, welche Behörde zuständig ist. Der Antrag geht zunächst formlos, schneller ist er mit den passenden Formularen. Wir unterstützen Sie gern dabei.</p>
+        <p class="faq-links"><a href="tel:+4951161624570">0511 616-24570</a><a href="mailto:THS@region-hannover.de">THS@region-hannover.de</a><a href="https://www.hannover.de/egh" target="_blank" rel="noopener">Infos und Online-Antrag auf hannover.de</a></p>
       </div>
     </details>
 
@@ -288,12 +311,14 @@
 <section class="cta-band spaced on-bg">
   <div class="cta-band-inner">
     <div>
-      <h2>Kontakt aufnehmen</h2>
-      <p>Ob Anfrage, Bewerbung oder eine einfache Frage – schreiben Sie uns, wir antworten schnell.</p>
+      <h2>Sprechen wir über Ihr Kind</h2>
+      <p>Schreiben Sie uns kurz, worum es geht. Wir antworten Ihnen per E-Mail, unverbindlich und persönlich.</p>
     </div>
-    <a href="kontakt.html" class="btn btn-white">Nachricht schreiben <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+    <a href="kontakt.html#eltern" class="btn btn-white">Begleitung anfragen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
   </div>
 </section>
+
+</main>
 
 <footer>
   <div class="footer-inner">

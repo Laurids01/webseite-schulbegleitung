@@ -4,6 +4,27 @@
   window.__siteReady = true;
   var root = document.documentElement;
 
+  /* ── Formulare: im Hintergrund an Formspree senden ──
+     Verlangt Formspree eine Spam-Prüfung (403), wird normal abgeschickt,
+     damit keine Nachricht verloren geht. */
+  window.sendForm = function (form) {
+    /* Leere Felder weglassen, damit die E-Mail kurz bleibt */
+    var data = new FormData();
+    new FormData(form).forEach(function (v, k) { if (v !== '') data.append(k, v); });
+    return fetch(form.action, {
+      method: 'POST',
+      body: data,
+      headers: { Accept: 'application/json' }
+    }).then(function (res) {
+      if (res.ok) return;
+      if (res.status === 403) {
+        HTMLFormElement.prototype.submit.call(form);
+        return new Promise(function () {});
+      }
+      throw new Error('Status ' + res.status);
+    });
+  };
+
   /* ── Seitenübergang: Vorhang auf ───────────────── */
   function arrive() { root.classList.remove('is-leaving'); root.classList.add('is-loaded'); }
   setTimeout(arrive, 180);
